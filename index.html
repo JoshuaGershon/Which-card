@@ -18,7 +18,7 @@
   --ink:#0d1512; --muted:#5c6a62;
   --glass:rgba(255,255,255,.58); --glass2:rgba(255,255,255,.38);
   --stroke:rgba(255,255,255,.65); --shadow:0 10px 34px rgba(9,60,35,.16);
-  --card:#fff; --field:rgba(255,255,255,.72);
+  --field:rgba(255,255,255,.72);
   --radius:22px;
   --spring:cubic-bezier(.22,1.25,.36,1); --ease:cubic-bezier(.22,.9,.28,1);
 }
@@ -27,7 +27,7 @@
     --ink:#eef5f0; --muted:#9db3a6;
     --glass:rgba(22,30,26,.55); --glass2:rgba(22,30,26,.35);
     --stroke:rgba(255,255,255,.14); --shadow:0 10px 34px rgba(0,0,0,.45);
-    --card:#182019; --field:rgba(255,255,255,.07);
+    --field:rgba(255,255,255,.07);
   }
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
@@ -83,7 +83,10 @@ h1{font-size:30px; line-height:1.05; margin:0; letter-spacing:-.02em; font-weigh
   box-shadow:0 8px 20px rgba(10,122,67,.38), inset 0 1px 0 rgba(255,255,255,.35);
   transition:transform .38s var(--spring);
 }
-.seg.store .thumb{transform:translateX(100%)}
+.seg.right .thumb{transform:translateX(100%)}
+.pane{display:none}
+.pane.on{display:block; animation:panein .45s var(--spring) both}
+@keyframes panein{ from{ opacity:0; transform:translateY(12px) scale(.995) } to{ opacity:1; transform:translateY(0) scale(1) } }
 .scanbtn{
   width:100%; border:0; cursor:pointer; color:#fff; text-align:center;
   padding:26px 18px 24px; border-radius:26px; position:relative; overflow:hidden;
@@ -103,13 +106,21 @@ h1{font-size:30px; line-height:1.05; margin:0; letter-spacing:-.02em; font-weigh
 .scanbtn .ic{width:40px; height:40px; margin:0 auto 8px; display:block}
 .scanbtn .big{font-size:23px; font-weight:800; letter-spacing:-.01em}
 .scanbtn .small{font-size:14.5px; opacity:.88; margin-top:3px}
-.librow{display:flex; justify-content:center; margin:10px 0 4px; animation:rise .55s var(--spring) both .12s}
+.librow{display:flex; justify-content:center; margin:12px 0 4px; animation:rise .55s var(--spring) both .12s}
 .libbtn{
-  border:1px solid var(--stroke); background:var(--glass2); color:var(--ink);
+  font:inherit; font-size:15.5px; font-weight:700; color:var(--ink); cursor:pointer;
+  padding:11px 24px; border-radius:999px;
+  border:2px solid transparent;
+  background:
+    linear-gradient(var(--glass), var(--glass)) padding-box,
+    linear-gradient(120deg, var(--green2), var(--teal), #f2b705, var(--green2)) border-box;
+  background-size:auto, 230% 100%;
+  animation:libflow 5.5s linear infinite;
+  box-shadow:0 8px 22px rgba(9,60,35,.14);
   -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
-  font:inherit; font-size:14.5px; font-weight:600; padding:9px 18px; border-radius:999px; cursor:pointer;
   transition:transform .15s var(--ease);
 }
+@keyframes libflow{ to{ background-position:0 0, 230% 0 } }
 .libbtn:active{transform:scale(.95)}
 .status{font-size:14.5px; color:var(--muted); min-height:20px; margin:10px 2px 2px; text-align:center}
 .status.err{color:#c22f2f; font-weight:600}
@@ -136,6 +147,35 @@ input:focus, select:focus, textarea:focus{outline:2px solid var(--green2); outli
 .mic.live{background:#e5484d; border-color:#e5484d; animation:pulse 1.1s ease-in-out infinite}
 .mic.live svg{fill:#fff}
 @keyframes pulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(229,72,77,.45) } 50%{ box-shadow:0 0 0 10px rgba(229,72,77,0) } }
+.voicecard{text-align:center; padding:22px 16px 18px}
+.bigmic{
+  width:76px; height:76px; border-radius:50%; border:0; cursor:pointer; position:relative;
+  background:linear-gradient(135deg, #17c964, var(--green) 58%, var(--teal));
+  box-shadow:0 14px 28px rgba(10,122,67,.36), inset 0 1px 0 rgba(255,255,255,.4);
+  display:flex; align-items:center; justify-content:center; margin:2px auto 12px;
+  transition:transform .16s var(--spring), background .25s var(--ease);
+}
+.bigmic:active{transform:scale(.93)}
+.bigmic svg{width:33px; height:33px; fill:#fff}
+.bigmic::after{
+  content:""; position:absolute; inset:-9px; border-radius:50%;
+  border:2px solid rgba(18,183,106,.45); animation:ringpulse 2.6s ease-out infinite;
+}
+@keyframes ringpulse{ 0%{ transform:scale(.84); opacity:0 } 35%{ opacity:.9 } 100%{ transform:scale(1.14); opacity:0 } }
+.bigmic.live{background:linear-gradient(135deg, #f26066, #e5484d 60%, #c22f2f)}
+.bigmic.live::after{border-color:rgba(229,72,77,.5)}
+.vlabel{font-weight:800; font-size:17.5px}
+.vex{color:var(--muted); font-size:14px; margin-top:3px; line-height:1.45}
+.miniseg{display:flex; gap:3px; padding:3px; border-radius:999px; background:var(--glass2); border:1px solid var(--stroke)}
+.miniseg button{
+  flex:1; border:0; background:transparent; font:inherit; font-size:14px; font-weight:700;
+  color:var(--muted); padding:8px 0; border-radius:999px; cursor:pointer;
+  transition:all .25s var(--ease);
+}
+.miniseg button.on{
+  background:linear-gradient(135deg, var(--green2), var(--green) 60%, var(--teal)); color:#fff;
+  box-shadow:0 5px 14px rgba(10,122,67,.30);
+}
 .go{
   width:100%; margin-top:16px; border:0; cursor:pointer; color:#fff; font:inherit; font-weight:800; font-size:18px;
   padding:15px; border-radius:16px;
@@ -149,7 +189,7 @@ summary{cursor:pointer; font-weight:700; font-size:15.5px; padding:8px 2px; list
 summary::-webkit-details-marker{display:none}
 summary::before{content:"▸ "; color:var(--green)}
 details[open ] summary::before{content:"▾ "}
-.nearbar{display:flex; gap:10px; margin-top:12px; animation:rise .55s var(--spring) both .18s}
+.nearbar{display:flex; gap:10px; margin-top:12px}
 .nearbar select{flex:0 0 42%; font-size:15.5px; font-weight:600}
 .nearbtn{
   flex:1; border:1px solid var(--stroke); cursor:pointer; font:inherit; font-weight:800; font-size:16.5px;
@@ -198,6 +238,10 @@ details[open ] summary::before{content:"▾ "}
   margin-top:12px; background:rgba(0,0,0,.20); border:1px solid rgba(255,255,255,.25);
   padding:10px 12px; border-radius:13px; font-size:14px; line-height:1.45;
 }
+.fliplink{
+  display:block; margin:12px auto 0; background:none; border:0; font:inherit; font-size:14.5px;
+  font-weight:600; color:var(--muted); cursor:pointer; text-decoration:underline; text-underline-offset:3px;
+}
 .allcards{margin-top:12px; padding:8px 16px 12px}
 .allcards .r{
   display:flex; align-items:baseline; gap:10px; padding:10px 0; border-bottom:1px solid var(--stroke);
@@ -209,7 +253,7 @@ details[open ] summary::before{content:"▾ "}
 .allcards .r .d{flex:1; font-size:13px; color:var(--muted); text-align:right}
 .allcards .r .v{font-weight:800; font-size:15.5px; min-width:64px; text-align:right}
 .toggleall{
-  width:100%; margin-top:12px; background:none; border:0; font:inherit; font-weight:700; font-size:15px;
+  width:100%; margin-top:10px; background:none; border:0; font:inherit; font-weight:700; font-size:15px;
   color:var(--green); cursor:pointer; padding:8px;
 }
 @media (prefers-color-scheme: dark){ .toggleall{color:var(--green2)} }
@@ -228,23 +272,100 @@ details[open ] summary::before{content:"▾ "}
     <div class="updated">offers<b id="updated">Dec 9, 2026</b></div>
   </header>
 
-  <div class="seg glass" id="seg" role="tablist" aria-label="Where are you paying">
+  <div class="seg glass" id="modeSeg" role="tablist" aria-label="Mode">
     <div class="thumb"></div>
-    <button id="segOnline" class="on" type="button">Online</button>
-    <button id="segStore" type="button">In store</button>
+    <button id="tabGo" class="on" type="button">On the go</button>
+    <button id="tabPrep" type="button">Prepare</button>
   </div>
 
-  <button class="scanbtn" id="scanBtn" type="button">
-    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16M3 12h18"/></svg>
-    <div class="big">Scan a receipt or cart</div>
-    <div class="small">Opens your camera, just like Notes</div>
-  </button>
-  <input type="file" id="camInput" accept="image/*" capture="environment" hidden>
-  <div class="librow">
-    <button class="libbtn" id="libBtn" type="button">Choose from library</button>
-  </div>
-  <input type="file" id="libInput" accept="image/*" hidden>
-  <div class="status" id="scanStatus"></div>
+  <section id="paneGo" class="pane on">
+    <button class="scanbtn" id="scanBtn" type="button">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16M3 12h18"/></svg>
+      <div class="big">Scan a receipt or cart</div>
+      <div class="small">Opens your camera, just like Notes</div>
+    </button>
+    <input type="file" id="camInput" accept="image/*" capture="environment" hidden>
+    <div class="librow">
+      <button class="libbtn" id="libBtn" type="button">Choose from library</button>
+    </div>
+    <input type="file" id="libInput" accept="image/*" hidden>
+    <div class="status" id="scanStatus"></div>
+
+    <div class="panel glass voicecard">
+      <button class="bigmic" id="micGo" type="button" aria-label="Say where you are">
+        <svg viewBox="0 0 24 24"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 1 0-7 0v5A3.5 3.5 0 0 0 12 15zm6.9-3.6a6.9 6.9 0 0 1-13.8 0H3.4a8.6 8.6 0 0 0 7.85 7.24V21h-2.5v1.5h6.5V21h-2.5v-2.52A8.6 8.6 0 0 0 20.6 11.4h-1.7z"/></svg>
+      </button>
+      <div class="vlabel">Just say where you are</div>
+      <div class="vex">"I'm at Bondi Sushi, which card for the check?"</div>
+    </div>
+
+    <div class="panel glass">
+      <label for="qPlace" style="margin-top:0">Or type it, quick</label>
+      <input type="text" id="qPlace" autocomplete="off" placeholder="e.g. Bondi Sushi">
+      <label for="qAmount">Total ($) if you know it</label>
+      <input type="number" id="qAmount" inputmode="decimal" min="0" step="0.01" placeholder="Optional">
+      <button class="go" id="qGo" type="button">Which card?</button>
+    </div>
+  </section>
+
+  <section id="panePrep" class="pane">
+    <div class="panel glass" style="margin-top:0">
+      <label for="place" style="margin-top:0">Pinpoint a purchase</label>
+      <div class="row">
+        <div class="grow"><input type="text" id="place" autocomplete="off" placeholder="e.g. lululemon, CVS, Chipotle"></div>
+        <button class="mic" id="micBtn" type="button" aria-label="Say a place or a near-me request">
+          <svg viewBox="0 0 24 24"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 1 0-7 0v5A3.5 3.5 0 0 0 12 15zm6.9-3.6a6.9 6.9 0 0 1-13.8 0H3.4a8.6 8.6 0 0 0 7.85 7.24V21h-2.5v1.5h6.5V21h-2.5v-2.52A8.6 8.6 0 0 0 20.6 11.4h-1.7z"/></svg>
+        </button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <div class="grow">
+          <label for="amount" style="margin-top:0">Total ($)</label>
+          <input type="number" id="amount" inputmode="decimal" min="0" step="0.01" placeholder="Optional">
+        </div>
+        <div class="grow">
+          <label for="tCat" style="margin-top:0">Category</label>
+          <select id="tCat">
+            <option value="auto">Auto</option>
+            <option value="dining">Dining</option>
+            <option value="grocery">Groceries</option>
+            <option value="drugstore">Drugstore</option>
+            <option value="entertainment">Entertainment</option>
+            <option value="shopping">Shopping</option>
+            <option value="other">Everything else</option>
+          </select>
+        </div>
+      </div>
+      <label>Where</label>
+      <div class="miniseg chseg">
+        <button type="button" data-ch="online">Online</button>
+        <button type="button" data-ch="store" class="on">In store</button>
+      </div>
+      <button class="go" id="typeGo" type="button">Which card?</button>
+      <div class="vex" style="margin-top:10px">Tip: tap the mic and try "best sushi near me" or "groceries at Whole Foods".</div>
+      <details id="pasteBox">
+        <summary>Paste a cart instead</summary>
+        <label for="pasteText">Paste the cart or checkout text</label>
+        <textarea id="pasteText" placeholder="Paste the cart or checkout text here..."></textarea>
+        <button class="go" id="pasteGo" type="button">Check it</button>
+      </details>
+    </div>
+
+    <div class="nearbar">
+      <select id="nearKind" aria-label="What kind of place">
+        <option value="any">Near me: anything</option>
+        <option value="food">Near me: food &amp; drink</option>
+        <option value="grocery">Near me: groceries</option>
+        <option value="pharmacy">Near me: pharmacy</option>
+        <option value="stores">Near me: stores</option>
+      </select>
+      <button class="nearbtn" id="nearBtn" type="button">
+        <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+        Best deals near me
+      </button>
+    </div>
+    <div class="status" id="nearStatus"></div>
+    <div class="nearlist" id="nearList"></div>
+  </section>
 
   <div class="panel glass" id="confirmPanel" hidden>
     <h2>Check what I read</h2>
@@ -268,59 +389,13 @@ details[open ] summary::before{content:"▾ "}
         </select>
       </div>
     </div>
+    <label>Where</label>
+    <div class="miniseg chseg">
+      <button type="button" data-ch="online">Online</button>
+      <button type="button" data-ch="store" class="on">In store</button>
+    </div>
     <button class="go" id="confirmGo" type="button">Which card?</button>
   </div>
-
-  <div class="panel glass" id="typePanel">
-    <label for="place" style="margin-top:0">Or type or say a place</label>
-    <div class="row">
-      <div class="grow"><input type="text" id="place" autocomplete="off" placeholder="e.g. Bondi Sushi, lululemon, CVS"></div>
-      <button class="mic" id="micBtn" type="button" aria-label="Say a place">
-        <svg viewBox="0 0 24 24"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 1 0-7 0v5A3.5 3.5 0 0 0 12 15zm6.9-3.6a6.9 6.9 0 0 1-13.8 0H3.4a8.6 8.6 0 0 0 7.85 7.24V21h-2.5v1.5h6.5V21h-2.5v-2.52A8.6 8.6 0 0 0 20.6 11.4h-1.7z"/></svg>
-      </button>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <div class="grow">
-        <label for="amount" style="margin-top:0">Total ($) if you know it</label>
-        <input type="number" id="amount" inputmode="decimal" min="0" step="0.01" placeholder="Optional">
-      </div>
-      <div class="grow">
-        <label for="tCat" style="margin-top:0">Category</label>
-        <select id="tCat">
-          <option value="auto">Auto</option>
-          <option value="dining">Dining</option>
-          <option value="grocery">Groceries</option>
-          <option value="drugstore">Drugstore</option>
-          <option value="entertainment">Entertainment</option>
-          <option value="shopping">Shopping</option>
-          <option value="other">Everything else</option>
-        </select>
-      </div>
-    </div>
-    <button class="go" id="typeGo" type="button">Which card?</button>
-    <details id="pasteBox">
-      <summary>Paste a cart instead</summary>
-      <label for="pasteText">Paste the cart or checkout text</label>
-      <textarea id="pasteText" placeholder="Paste the cart or checkout text here..."></textarea>
-      <button class="go" id="pasteGo" type="button">Check it</button>
-    </details>
-  </div>
-
-  <div class="nearbar">
-    <select id="nearKind" aria-label="What kind of place">
-      <option value="any">Near me: anything</option>
-      <option value="food">Near me: food &amp; drink</option>
-      <option value="grocery">Near me: groceries</option>
-      <option value="pharmacy">Near me: pharmacy</option>
-      <option value="stores">Near me: stores</option>
-    </select>
-    <button class="nearbtn" id="nearBtn" type="button">
-      <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
-      Best deals near me
-    </button>
-  </div>
-  <div class="status" id="nearStatus"></div>
-  <div class="nearlist" id="nearList"></div>
 
   <div id="result"></div>
 
@@ -442,16 +517,24 @@ function catLabel(c){ return {dining:"Dining",grocery:"Groceries",drugstore:"Dru
 </script>
 <script>
 "use strict";
-/* ============ channel toggle ============ */
-let channel = "online";
+/* ============ mode tabs ============ */
+function setMode(m){
+  $("modeSeg").classList.toggle("right", m==="prep");
+  $("tabGo").classList.toggle("on", m==="go");
+  $("tabPrep").classList.toggle("on", m==="prep");
+  $("paneGo").classList.toggle("on", m==="go");
+  $("panePrep").classList.toggle("on", m==="prep");
+}
+$("tabGo").onclick = ()=>setMode("go");
+$("tabPrep").onclick = ()=>setMode("prep");
+
+/* ============ channel (online / in store) ============ */
+let channel = "store";
 function setChannel(c){
   channel = c;
-  $("seg").classList.toggle("store", c==="store");
-  $("segOnline").classList.toggle("on", c==="online");
-  $("segStore").classList.toggle("on", c==="store");
+  document.querySelectorAll(".chseg button").forEach(b=>b.classList.toggle("on", b.getAttribute("data-ch")===c));
 }
-$("segOnline").onclick = ()=>setChannel("online");
-$("segStore").onclick = ()=>setChannel("store");
+document.querySelectorAll(".chseg button").forEach(b=>{ b.onclick = ()=>setChannel(b.getAttribute("data-ch")); });
 
 /* ============ result rendering ============ */
 function showResult(ctx){
@@ -464,6 +547,8 @@ function showResult(ctx){
   const rows = res.map((r,i)=>
     '<div class="r" style="animation-delay:'+(i*60)+'ms"><span class="dot" style="background:'+r.card.color+'"></span><b>'+r.card.name+'</b><span class="d">'+escapeHtml(r.why)+'</span><span class="v">'+(r.value!=null?money(r.value):pctLabel(r))+'</span></div>'
   ).join("");
+  const other = ctx.channel==="online" ? "store" : "online";
+  const flipText = ctx.channel==="online" ? "In a store instead? See that answer" : "Shopping online instead? See that answer";
   $("result").innerHTML =
     '<div class="winner" style="background:'+win.card.grad+'">' +
       '<div class="use">Use</div>' +
@@ -472,8 +557,13 @@ function showResult(ctx){
       '<div class="why">'+escapeHtml(win.why)+'</div>' +
       warnHtml +
     '</div>' +
+    '<button class="fliplink" id="flipCh" type="button">'+flipText+'</button>' +
     '<button class="toggleall" id="tgAll" type="button">See all cards</button>' +
     '<div class="allcards glass" id="allCards" hidden>'+rows+'</div>';
+  $("flipCh").onclick = ()=>{
+    setChannel(other);
+    showResult(Object.assign({}, ctx, { channel: other }));
+  };
   $("tgAll").onclick = ()=>{
     const el = $("allCards");
     el.hidden = !el.hidden;
@@ -487,39 +577,71 @@ function runCheck(place, amountStr, catSel){
   showResult({ place: place||"", amount: amt, category: cat, channel });
 }
 
-/* ============ type / voice form ============ */
+/* ============ forms ============ */
+$("qGo").onclick = ()=>{ setChannel("store"); runCheck($("qPlace").value.trim(), $("qAmount").value, "auto"); };
+$("qPlace").addEventListener("keydown", e=>{ if(e.key==="Enter") $("qGo").click(); });
 $("typeGo").onclick = ()=>runCheck($("place").value.trim(), $("amount").value, $("tCat").value);
 $("place").addEventListener("keydown", e=>{ if(e.key==="Enter") $("typeGo").click(); });
 $("confirmGo").onclick = ()=>runCheck($("fPlace").value.trim(), $("fAmount").value, $("fCat").value);
 
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-if(!SR){ $("micBtn").style.display = "none"; }
-else{
+/* ============ voice ============ */
+function extractPlace(raw){
+  let amt = "";
+  const m = raw.match(/\$?\s*(\d+(?:\.\d{2})?)\s*(dollars|bucks)/i) || raw.match(/\$\s*(\d+(?:\.\d{2})?)/);
+  if(m) amt = m[1];
+  let text = raw
+    .replace(/\$?\s*\d+(?:\.\d{2})?\s*(dollars|bucks)?/gi, " ")
+    .split(/which card|what card|best card|should i use|for the check/i)[0]
+    .replace(/^(hey|ok|okay|so|um|uh)\s+/i, "")
+    .replace(/^(i'm|im|i am)\s+(going to|headed to|at|in)\s+/i, "")
+    .replace(/^(going to|headed to|at|in)\s+/i, "")
+    .replace(/\s+(for|at|in)[\s,.]*$/i, "")
+    .replace(/[\s,.]+$/, "")
+    .trim();
+  return { place: text ? text.charAt(0).toUpperCase()+text.slice(1) : "", amount: amt };
+}
+function makeVoice(btn, onText){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ btn.style.display = "none"; return; }
   const rec = new SR(); rec.lang = "en-US"; rec.interimResults = false;
   let listening = false;
   rec.onresult = e=>{
     const raw = e.results[0][0].transcript || "";
-    let amt = "";
-    const m = raw.match(/\$?\s*(\d+(?:\.\d{2})?)\s*(dollars|bucks)/i) || raw.match(/\$\s*(\d+(?:\.\d{2})?)/);
-    if(m) amt = m[1];
-    let text = raw
-      .replace(/\$?\s*\d+(?:\.\d{2})?\s*(dollars|bucks)?/i, "")
-      .replace(/^(hey|ok|okay|so|um|uh)\s+/i, "")
-      .replace(/^(i'm|im|i am)\s+(going to|headed to|at)\s+/i, "")
-      .replace(/^(going to|headed to|at|in)\s+/i, "")
-      .replace(/\s+for\s*$/i, "")
-      .trim();
-    if(text) $("place").value = text.charAt(0).toUpperCase()+text.slice(1);
-    if(amt) $("amount").value = amt;
-    if($("place").value) runCheck($("place").value, $("amount").value, $("tCat").value);
+    if(raw) onText(raw);
   };
-  const stopMic = ()=>{ listening = false; $("micBtn").classList.remove("live"); };
-  rec.onend = stopMic; rec.onerror = stopMic;
-  $("micBtn").onclick = ()=>{
+  const stop = ()=>{ listening = false; btn.classList.remove("live"); };
+  rec.onend = stop; rec.onerror = stop;
+  btn.onclick = ()=>{
     if(listening){ try{ rec.stop(); }catch(e){} return; }
-    try{ rec.start(); listening = true; $("micBtn").classList.add("live"); }catch(e){}
+    try{ rec.start(); listening = true; btn.classList.add("live"); }catch(e){}
   };
 }
+makeVoice($("micGo"), raw=>{
+  const p = extractPlace(raw);
+  if(p.place) $("qPlace").value = p.place;
+  if(p.amount) $("qAmount").value = p.amount;
+  if(p.place){ setChannel("store"); runCheck(p.place, $("qAmount").value, "auto"); }
+});
+makeVoice($("micBtn"), raw=>{
+  const low = raw.toLowerCase();
+  if(/near me|around me|nearby|close by/.test(low)){
+    let kind = "any";
+    if(/sushi|food|restaurant|eat|dinner|lunch|breakfast|coffee|cafe|pizza|burger|taco|drink|bar/.test(low)) kind = "food";
+    else if(/pharmacy|drug ?store|cvs|walgreens|duane/.test(low)) kind = "pharmacy";
+    else if(/grocer|supermarket|market/.test(low)) kind = "grocery";
+    else if(/store|shop|clothes|shoes|mall/.test(low)) kind = "stores";
+    $("nearKind").value = kind;
+    $("nearBtn").click();
+    return;
+  }
+  const p = extractPlace(raw);
+  if(p.place) $("place").value = p.place;
+  if(p.amount) $("amount").value = p.amount;
+  if(/groceries|grocery/.test(low)) $("tCat").value = "grocery";
+  else if(/dining|restaurant/.test(low)) $("tCat").value = "dining";
+  else if(/drug ?store|pharmacy/.test(low)) $("tCat").value = "drugstore";
+  if(p.place) runCheck($("place").value, $("amount").value, $("tCat").value);
+});
 
 /* ============ cart / receipt text parsing ============ */
 function parseCart(text){
