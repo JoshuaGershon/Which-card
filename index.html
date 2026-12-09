@@ -501,7 +501,7 @@ details[open ] summary::before{content:"▾ "}
 <script>
 "use strict";
 /* ============ fallback data (same as offers.json) ============ */
-const FALLBACK = {"updated":"2026-12-09","chaseOffers":[{"merchant":"lululemon","aliases":["lululemon"],"kind":"pct","rate":10,"cap":25,"expires":"2026-12-16","minSpend":0},{"merchant":"Vineyard Vines","aliases":["vineyard vines"],"kind":"pct","rate":10,"cap":25,"expires":"2026-12-31","minSpend":0},{"merchant":"Fanatics","aliases":["fanatics"],"kind":"fixed","amount":15,"minSpend":150,"expires":"2026-12-31"},{"merchant":"YouTube Channel Memberships","aliases":["youtube"],"kind":"pct","rate":100,"cap":null,"expires":"2026-12-20","minSpend":0}],"capitalOneOnline":[{"merchant":"lululemon","rate":15},{"merchant":"adidas","rate":15,"note":"Up to 15%. Sambas, Gazelles and Spezials 15%, EVO SL 5%."},{"merchant":"Skechers","rate":23},{"merchant":"Columbia","rate":19},{"merchant":"CVS","rate":16},{"merchant":"Walgreens","rate":14},{"merchant":"Banana Republic","rate":11},{"merchant":"Bloomingdale's","rate":8},{"merchant":"Alo Yoga","rate":7},{"merchant":"J.Crew","rate":6},{"merchant":"Nike","rate":5},{"merchant":"Bonobos","rate":3},{"merchant":"Kohl's","rate":10},{"merchant":"Macy's","rate":8},{"merchant":"Hotels.com","rate":8},{"merchant":"Expedia","rate":4},{"merchant":"Lowe's","rate":7},{"merchant":"Sam's Club","rate":4},{"merchant":"Petco","rate":6},{"merchant":"PetSmart","rate":6},{"merchant":"Ulta Beauty","rate":6},{"merchant":"Groupon","rate":10},{"merchant":"StubHub","rate":4},{"merchant":"Old Navy","rate":6},{"merchant":"Gap","rate":6},{"merchant":"Athleta","rate":6},{"merchant":"Banana Republic Factory","rate":11},{"merchant":"Under Armour","rate":8},{"merchant":"ASOS","rate":8},{"merchant":"eBay","rate":4},{"merchant":"Etsy","rate":3},{"merchant":"Chewy","rate":5},{"merchant":"Bed Bath & Beyond","rate":4},{"merchant":"Overstock","rate":4},{"merchant":"Wayfair","rate":3},{"merchant":"Viator","rate":6},{"merchant":"VRBO","rate":3},{"merchant":"Priceline","rate":4},{"merchant":"IHG Hotels","rate":6}],"capitalOneInStore":[{"merchant":"Panera Bread","aliases":["panera"],"rate":6},{"merchant":"REI","aliases":["rei"],"rate":5},{"merchant":"Nordstrom","aliases":["nordstrom"],"fixed":50,"note":"Up to $50 back. Has to be activated in the app first."},{"merchant":"Nordstrom Rack","aliases":["nordstrom rack"],"fixed":25,"note":"Up to $25 back. Has to be activated in the app first."},{"merchant":"Carhartt","aliases":["carhartt"],"rate":15},{"merchant":"Michael Kors","aliases":["michael kors"],"rate":18},{"merchant":"PUMA","aliases":["puma"],"rate":18},{"merchant":"Best Buy","aliases":["best buy"],"rate":6},{"merchant":"Petco","aliases":["petco"],"rate":12},{"merchant":"L.L.Bean","aliases":["l.l.bean","llbean","l l bean"],"rate":10},{"merchant":"Bojangles","aliases":["bojangles"],"rate":20},{"merchant":"Cicis Pizza","aliases":["cicis","cici's"],"rate":15},{"merchant":"Auntie Anne's","aliases":["auntie anne"],"rate":10},{"merchant":"Cinnabon","aliases":["cinnabon"],"rate":10}],"discoverQuarters":[{"id":"2026Q4","from":"2026-10-01","to":"2026-12-31","categories":["dining","entertainment"],"cap":1500,"status":"maxed","note":"Q4 5% categories were already maxed out, so Discover pays 1% until Jan 1."},{"id":"2027Q1","from":"2027-01-01","to":"2027-03-31","categories":["grocery","shopping"],"cap":1500,"status":"needs_activation","note":"Q1 2027: 5% at grocery stores, home improvement and department stores. Activate it before you shop in January, it is not retroactive."}],"merchantCategories":{"chipotle":"dining","bondi sushi":"dining","sweetgreen":"dining","starbucks":"dining","dunkin":"dining","mcdonald":"dining","shake shack":"dining","panera":"dining","cava":"dining","whole foods":"grocery","trader joe":"grocery","key food":"grocery","gristedes":"grocery","fairway":"grocery","wegmans":"grocery","cvs":"drugstore","walgreens":"drugstore","duane reade":"drugstore","rite aid":"drugstore","amc":"entertainment","regal":"entertainment","ticketmaster":"entertainment","stubhub":"entertainment","lululemon":"shopping","nike":"shopping","adidas":"shopping","target":"shopping","walmart":"shopping","best buy":"shopping","macy":"shopping","nordstrom":"shopping","amazon":"shopping"}};
+const FALLBACK = {"updated":"2026-12-09","chaseOffers":[{"merchant":"lululemon","kind":"pct","rate":10,"cap":25,"expires":"2026-12-16"},{"merchant":"Vineyard Vines","kind":"pct","rate":10,"cap":25,"expires":"2026-12-31"},{"merchant":"Fanatics","kind":"fixed","amount":15,"minSpend":150,"expires":"2026-12-31"},{"merchant":"YouTube","aliases":["youtube","youtube channel memberships"],"kind":"pct","rate":100,"cap":null,"expires":"2026-12-20"}],"capitalOneOnline":[{"merchant":"adidas","rate":15,"note":"Up to 15%. Sambas, Gazelles and Spezials 15%, EVO SL 5%."},{"merchant":"lululemon","rate":15},{"merchant":"Nike","rate":5},{"merchant":"Alo Yoga","rate":7},{"merchant":"J.Crew","rate":6,"aliases":["jcrew","j crew"]},{"merchant":"Bonobos","rate":3},{"merchant":"Banana Republic","rate":11},{"merchant":"Gap","rate":9},{"merchant":"Old Navy","rate":15},{"merchant":"Levi's","rate":11},{"merchant":"Columbia","rate":19},{"merchant":"Skechers","rate":23},{"merchant":"CVS","rate":16},{"merchant":"Walgreens","rate":14},{"merchant":"Sephora","rate":7},{"merchant":"Ulta Beauty","rate":7,"aliases":["ulta"]},{"merchant":"Uniqlo","rate":6},{"merchant":"Home Depot","rate":5},{"merchant":"Lowe's","rate":3,"aliases":["lowes"]},{"merchant":"Chewy","rate":5},{"merchant":"PetSmart","rate":10,"aliases":["petsmart"]},{"merchant":"Bloomingdale's","rate":8,"aliases":["bloomingdales"]},{"merchant":"Saks Fifth Avenue","rate":5,"aliases":["saks"]},{"merchant":"Foot Locker","rate":4},{"merchant":"New Balance","rate":12},{"merchant":"HOKA","rate":8},{"merchant":"Vans","rate":12},{"merchant":"PUMA","rate":18},{"merchant":"American Eagle","rate":7},{"merchant":"Hollister","rate":4},{"merchant":"Walmart","rate":7},{"merchant":"Apple","rate":2},{"merchant":"Fanatics","rate":5},{"merchant":"REI","rate":5},{"merchant":"Sunglass Hut","rate":23,"note":"Electronics and Meta glasses are 3%."},{"merchant":"Ray-Ban","rate":13,"aliases":["rayban","ray ban"],"note":"Electronics and Meta products are 3%."},{"merchant":"Target","rate":2,"note":"Only some categories count (apparel, home, beauty, a few more)."},{"merchant":"Macy's","rate":6,"aliases":["macys"],"note":"Men's suiting is 15%."},{"merchant":"eBay","rate":14,"aliases":["ebay"],"note":"Up to 14%, varies by category."}],"capitalOneInStore":[{"merchant":"Panera Bread","aliases":["panera"],"rate":6},{"merchant":"REI","rate":5},{"merchant":"Nordstrom","fixed":50,"note":"Up to $50 back. Has to be added to your card first."},{"merchant":"Nordstrom Rack","fixed":25,"note":"Up to $25 back. Has to be added to your card first."},{"merchant":"Carhartt","rate":15},{"merchant":"Michael Kors","rate":18},{"merchant":"PUMA","rate":18},{"merchant":"Best Buy","rate":6},{"merchant":"Petco","rate":12},{"merchant":"L.L.Bean","aliases":["llbean","ll bean"],"rate":10},{"merchant":"Bojangles","rate":20},{"merchant":"Cicis Pizza","aliases":["cicis"],"rate":15},{"merchant":"Auntie Anne's","aliases":["auntie annes"],"rate":10},{"merchant":"Cinnabon","rate":10}],"discoverQuarters":[{"id":"2026Q4","from":"2026-10-01","to":"2026-12-31","categories":["dining","entertainment"],"cap":500,"status":"maxed","note":"Q4 5% categories were already maxed out, so Discover pays 1% until Jan 1."},{"id":"2027Q1","from":"2027-01-01","to":"2027-03-31","categories":["grocery","shopping"],"cap":500,"status":"needs_activation","note":"Q1 2027: 5% at grocery stores, home improvement and department stores. Activate it before you shop in January, it is not retroactive."}],"merchantCategories":{"chipotle":"dining","bondi sushi":"dining","bondi":"dining","sweetgreen":"dining","shake shack":"dining","starbucks":"dining","dunkin":"dining","dunkin donuts":"dining","mcdonald's":"dining","mcdonalds":"dining","chick-fil-a":"dining","chickfila":"dining","chick fil a":"dining","panera bread":"dining","panera":"dining","trader joe's":"grocery","trader joes":"grocery","whole foods":"grocery","stop & shop":"grocery","stop and shop":"grocery","key food":"grocery","wegmans":"grocery","kroger":"grocery","publix":"grocery","safeway":"grocery","aldi":"grocery","lidl":"grocery","cvs":"drugstore","walgreens":"drugstore","rite aid":"drugstore","duane reade":"drugstore","amazon":"shopping","target":"shopping","walmart":"shopping","home depot":"shopping","lowe's":"shopping","lowes":"shopping","macy's":"shopping","macys":"shopping","nordstrom":"shopping","nordstrom rack":"shopping","bloomingdale's":"shopping","bloomingdales":"shopping","saks fifth avenue":"shopping","saks":"shopping","jcpenney":"shopping","jc penney":"shopping","kohl's":"shopping","kohls":"shopping","youtube":"entertainment","youtube premium":"entertainment","netflix":"entertainment","spotify":"entertainment","hulu":"entertainment","amc":"entertainment","amc theatres":"entertainment","regal":"entertainment","ticketmaster":"entertainment","cava":"dining","gristedes":"grocery","fairway":"grocery","stubhub":"entertainment","lululemon":"shopping","nike":"shopping","adidas":"shopping","best buy":"shopping"}};
 let DATA = FALLBACK;
 
 /* ============ card catalog ============ */
@@ -510,7 +510,7 @@ const CATALOG = [
   {id:"freedom", issuer:"Chase", name:"Freedom Unlimited", color:"#2f6df6", grad:"linear-gradient(135deg,#5b8cff,#2f6df6 55%,#173ea8)", rates:{dining:3, drugstore:3}, def:1.5, blurb:"3% dining & drugstores, 1.5% everything else. Your Chase Offers ride on this card."},
   {id:"flex", issuer:"Chase", name:"Freedom Flex", color:"#5b8cff", grad:"linear-gradient(135deg,#7ea6ff,#5b8cff 55%,#2f4fb0)", rates:{dining:3, drugstore:3}, def:1, blurb:"5% rotating categories, 3% dining & drugstores", caps:[{id:"flex-q", label:"Rotating 5%", pct:5, capSpend:1500, period:"quarter", pickCats:true, cats:[], spent:0}]},
   {id:"sapphire", issuer:"Chase", name:"Sapphire Preferred", color:"#1c3f94", grad:"linear-gradient(135deg,#3d5fb8,#1c3f94 60%,#101f4d)", rates:{dining:3, travel:2}, def:1, blurb:"3% dining, 2% travel (points)"},
-  {id:"prime", issuer:"Chase", name:"Prime Visa", color:"#ff9900", grad:"linear-gradient(135deg,#37475a,#232f3e 60%,#131921)", rates:{}, def:1, placeBonus:{re:/amazon|whole foods/i, pct:5, why:"5% at Amazon / Whole Foods"}, blurb:"5% at Amazon & Whole Foods"},
+  {id:"prime", issuer:"Chase", name:"Prime Visa", color:"#ff9900", grad:"linear-gradient(135deg,#37475a,#232f3e 60%,#131921)", rates:{}, def:1, placeBonus:{re:/amazon|whole foods/i, pct:5, why:"5% at Amazon / Whole Foods"}, blurb:"5% at Amazon & Whole Foods · a Visa that lives in your Chase account"},
   {id:"savor", issuer:"Capital One", name:"Savor", color:"#e8590c", grad:"linear-gradient(135deg,#ff922b,#e8590c 55%,#b03a2e)", rates:{dining:3, entertainment:3, grocery:3}, def:1, blurb:"3% dining, entertainment & groceries. Capital One Offers ride on this card."},
   {id:"quicksilver", issuer:"Capital One", name:"Quicksilver", color:"#8a94a6", grad:"linear-gradient(135deg,#aeb8c6,#8a94a6 55%,#5c6575)", rates:{}, def:1.5, blurb:"1.5% on everything"},
   {id:"venturex", issuer:"Capital One", name:"Venture X", color:"#3b3b98", grad:"linear-gradient(135deg,#5a5ac2,#3b3b98 55%,#23235e)", rates:{}, def:2, whyFlat:"2 miles per $1", blurb:"2 miles per $1 on everything"},
@@ -539,7 +539,7 @@ function capById(capId){ for(const c of CATALOG){ for(const cap of (c.caps||[]))
 /* ============ state (saved on this device) ============ */
 const LS_KEY = "whichcard.v1";
 const store = (typeof localStorage !== "undefined") ? localStorage : null;
-function defaultState(){ return { selected:["robinhood","freedom","savor","prime","discover"], capSpent:{}, capCats:{}, choices:{}, customized:{} }; }
+function defaultState(){ return { selected:["robinhood","freedom","savor","prime","discover"], capSpent:{}, capCats:{}, capSize:{}, choices:{}, customized:{} }; }
 let state = defaultState();
 function loadState(){
   if(!store) return;
@@ -555,13 +555,15 @@ function saveState(){ if(!store) return; try{ store.setItem(LS_KEY, JSON.stringi
 loadState();
 function capCats(cap){ return state.capCats[cap.id] || cap.cats || []; }
 function capSpent(cap){ return state.capSpent[cap.id] != null ? state.capSpent[cap.id] : (cap.spent || 0); }
-function capRemaining(cap){ return Math.max(0, cap.capSpend - capSpent(cap)); }
+function capSpendOf(cap){ return state.capSize[cap.id] != null ? state.capSize[cap.id] : cap.capSpend; }
+function capRemaining(cap){ return Math.max(0, capSpendOf(cap) - capSpent(cap)); }
 function syncDiscoverDefaults(){
   const cap = capById("disc-q");
   if(!cap || state.customized["disc-q"]) return;
   const q = activeQuarter();
   if(!q) return;
   state.capCats["disc-q"] = q.categories.slice();
+  state.capSize["disc-q"] = q.cap;
   state.capSpent["disc-q"] = q.status === "maxed" ? q.cap : 0;
 }
 
@@ -773,14 +775,15 @@ function remainText(cap){
 function settingsHTML(c){
   let h = "";
   for(const cap of (c.caps || [])){
-    h += '<div class="csettings"><div class="caplabel">'+cap.pct+'% · '+escapeHtml(cap.label)+' <span>· '+money0(cap.capSpend)+' cap per '+cap.period+'</span></div>';
+    h += '<div class="csettings"><div class="caplabel">'+cap.pct+'% · '+escapeHtml(cap.label)+' <span>· '+money0(capSpendOf(cap))+' cap per '+cap.period+'</span></div>';
     if(cap.pickCats){
       h += '<div class="chips">' + CATS.map(cat=>{
         const on = capCats(cap).includes(cat);
         return '<button type="button" class="chip'+(on?' on':'')+'" data-capchip="'+cap.id+'" data-cat="'+cat+'">'+catLabel(cat)+'</button>';
       }).join("") + '</div>';
     }
-    h += '<div class="spentrow"><label for="spent-'+cap.id+'">Already spent toward cap</label><input type="number" id="spent-'+cap.id+'" data-spent="'+cap.id+'" inputmode="decimal" min="0" step="1" value="'+(capSpent(cap) || "")+'" placeholder="0"></div>';
+    h += '<div class="spentrow"><label for="cap-'+cap.id+'">Cap amount ($)</label><input type="number" id="cap-'+cap.id+'" data-capsize="'+cap.id+'" inputmode="decimal" min="1" step="1" value="'+capSpendOf(cap)+'"></div>';
+    h += '<div class="spentrow" style="margin-top:7px"><label for="spent-'+cap.id+'">Already spent toward cap</label><input type="number" id="spent-'+cap.id+'" data-spent="'+cap.id+'" inputmode="decimal" min="0" step="1" value="'+(capSpent(cap) || "")+'" placeholder="0"></div>';
     h += '<div class="remain" id="rem-'+cap.id+'">'+remainText(cap)+'</div></div>';
   }
   if(c.pick){
@@ -859,12 +862,23 @@ function buildDrawer(){
       saveState(); buildDrawer(); refreshResult();
     };
   });
+  $("drawerBody").querySelectorAll("input[data-capsize]").forEach(inp=>{
+    inp.addEventListener("change", ()=>{
+      const cap = capById(inp.getAttribute("data-capsize"));
+      const v = parseFloat(inp.value);
+      if(v > 0){
+        state.capSize[cap.id] = v;
+        state.customized[cap.id] = true;
+        saveState(); buildDrawer(); refreshResult();
+      }
+    });
+  });
   $("drawerBody").querySelectorAll("input[data-spent]").forEach(inp=>{
     inp.addEventListener("input", ()=>{
       const cap = capById(inp.getAttribute("data-spent"));
       const el = $("rem-"+cap.id);
       if(el){
-        const rem = Math.max(0, cap.capSpend - (parseFloat(inp.value) || 0));
+        const rem = Math.max(0, capSpendOf(cap) - (parseFloat(inp.value) || 0));
         el.innerHTML = rem>0 ? '<b>'+money0(rem)+'</b> of cap left this '+cap.period : 'Cap used up for this '+cap.period;
       }
     });
@@ -877,6 +891,7 @@ function buildDrawer(){
   });
 }
 function openDrawer(){
+  openGroups.clear();
   buildDrawer();
   $("drawer").classList.add("open");
   $("backdrop").classList.add("open");
