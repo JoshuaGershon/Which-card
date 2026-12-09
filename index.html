@@ -318,7 +318,7 @@ details[open ] summary::before{content:"▾ "}
   border:solid #fff; border-width:0 3px 3px 0; transform:rotate(42deg);
 }
 .csettings{
-  margin:2px 4px 10px 41px; padding:11px 12px; border-radius:14px;
+  margin:2px 4px 10px 26px; padding:11px 12px; border-radius:14px;
   background:var(--field); border:1px solid var(--stroke); animation:fadeup .35s var(--spring) both;
 }
 .csettings .caplabel{font-size:13px; font-weight:700; margin-bottom:7px}
@@ -336,6 +336,23 @@ details[open ] summary::before{content:"▾ "}
 .remain{font-size:12.5px; color:var(--muted); margin-top:7px}
 .remain b{color:var(--green)}
 @media (prefers-color-scheme: dark){ .remain b{color:var(--green2)} }
+.secttl{font-size:13px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:2px 0 6px}
+.removebtn{flex:0 0 auto; width:30px; height:30px; border-radius:50%; border:1px solid var(--stroke); background:transparent; color:var(--muted); font-size:13px; cursor:pointer; line-height:1}
+.removebtn:active{transform:scale(.92)}
+.addbtn{
+  flex:0 0 auto; border:0; cursor:pointer; font:inherit; font-size:13.5px; font-weight:800; color:#fff;
+  padding:7px 14px; border-radius:999px;
+  background:linear-gradient(135deg, var(--green2), var(--green));
+  box-shadow:0 5px 12px rgba(10,122,67,.28); transition:transform .15s var(--ease);
+}
+.addbtn:active{transform:scale(.94)}
+.addtoggle{
+  width:100%; margin-top:14px; border:1.5px dashed rgba(10,122,67,.45); background:rgba(18,183,106,.07);
+  color:var(--green); font:inherit; font-weight:800; font-size:16px; padding:13px; border-radius:16px; cursor:pointer;
+}
+@media (prefers-color-scheme: dark){ .addtoggle{color:var(--green2); border-color:rgba(18,183,106,.5)} }
+.emptycards{font-size:14px; color:var(--muted); padding:10px 2px; line-height:1.45}
+#addSection{margin-top:12px}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
 }
@@ -492,7 +509,7 @@ details[open ] summary::before{content:"▾ "}
 <div class="backdrop" id="backdrop"></div>
 <aside class="drawer" id="drawer" aria-hidden="true">
   <div class="dhead"><b>My cards</b><button class="dclose" id="drawerClose" type="button" aria-label="Close">✕</button></div>
-  <div class="dhint">Pick your issuer, check the cards you have. Rotating categories and caps sit right under each card, set them once and the answers just use them.</div>
+  <div class="dhint">These are your cards, with what each one earns and its cap settings right under it. To add another, tap Add more cards and pick it from the full list by company.</div>
   <div id="drawerBody"></div>
   <button class="go" id="drawerDone" type="button">Done</button>
 </aside>
@@ -766,7 +783,8 @@ function runCheck(place, amountStr, catSel){
 }
 
 /* ============ card drawer ============ */
-const openGroups = new Set(ISSUERS.filter(i=>CATALOG.some(c=>c.issuer===i && state.selected.includes(c.id))));
+const addOpenGroups = new Set();
+let addOpen = false;
 function updateBadge(){ $("cardBadge").textContent = state.selected.length; }
 function remainText(cap){
   const rem = capRemaining(cap);
@@ -795,43 +813,63 @@ function settingsHTML(c){
   }
   return h;
 }
-function renderDrawerHTML(){
-  let html = "";
-  for(const issuer of ISSUERS){
-    const cards = CATALOG.filter(c=>c.issuer===issuer);
-    const onCount = cards.filter(c=>state.selected.includes(c.id)).length;
-    html += '<div class="igroup'+(openGroups.has(issuer) ? '' : ' closed')+'" data-issuer="'+escapeHtml(issuer)+'">';
-    html += '<button class="ihead" type="button" data-issuer-btn="'+escapeHtml(issuer)+'">'+escapeHtml(issuer)+(onCount ? '<span class="cnt">'+onCount+' on</span>' : '')+'<span class="chev">▾</span></button>';
-    html += '<div class="icards">';
-    for(const c of cards){
-      const on = state.selected.includes(c.id);
-      html += '<div class="crow"><label class="cbox"><input type="checkbox" data-card="'+c.id+'"'+(on ? ' checked' : '')+'><span class="box"></span></label><div class="cmeta"><b>'+escapeHtml(c.name)+'</b><span>'+escapeHtml(c.blurb)+'</span></div><span class="dot" style="background:'+c.color+'"></span></div>';
-      if(on && ((c.caps && c.caps.length) || c.pick)) html += settingsHTML(c);
-    }
-    html += '</div></div>';
+function renderYourCardsHTML(){
+  const mine = CATALOG.filter(c=>state.selected.includes(c.id));
+  if(!mine.length) return '<div class="emptycards">No cards yet. Add the ones you have below.</div>';
+  let h = "";
+  for(const c of mine){
+    h += '<div class="crow"><span class="dot" style="background:'+c.color+'"></span><div class="cmeta"><b>'+escapeHtml(c.name)+'</b><span>'+escapeHtml(c.issuer)+' · '+escapeHtml(c.blurb)+'</span></div><button class="removebtn" type="button" data-remove="'+c.id+'" aria-label="Remove '+escapeHtml(c.name)+'">✕</button></div>';
+    if((c.caps && c.caps.length) || c.pick) h += settingsHTML(c);
   }
-  return html;
+  return h;
+}
+function renderAddHTML(){
+  let h = "";
+  let any = false;
+  for(const issuer of ISSUERS){
+    const cards = CATALOG.filter(c=>c.issuer===issuer && !state.selected.includes(c.id));
+    if(!cards.length) continue;
+    any = true;
+    h += '<div class="igroup'+(addOpenGroups.has(issuer) ? '' : ' closed')+'">';
+    h += '<button class="ihead" type="button" data-issuer-btn="'+escapeHtml(issuer)+'">'+escapeHtml(issuer)+'<span class="chev">▾</span></button>';
+    h += '<div class="icards">';
+    for(const c of cards){
+      h += '<div class="crow"><span class="dot" style="background:'+c.color+'"></span><div class="cmeta"><b>'+escapeHtml(c.name)+'</b><span>'+escapeHtml(c.blurb)+'</span></div><button class="addbtn" type="button" data-add="'+c.id+'">Add</button></div>';
+    }
+    h += '</div></div>';
+  }
+  if(!any) h = '<div class="emptycards">You have every card in the list.</div>';
+  return h;
+}
+function renderDrawerHTML(){
+  return '<div class="secttl">Your cards</div><div id="yourCards">'+renderYourCardsHTML()+'</div>'
+    + '<button class="addtoggle" id="addToggle" type="button">'+(addOpen ? 'Hide the full list' : '＋ Add more cards')+'</button>'
+    + '<div id="addSection"'+(addOpen ? '' : ' hidden')+'>'+renderAddHTML()+'</div>';
 }
 function buildDrawer(){
   $("drawerBody").innerHTML = renderDrawerHTML();
   $("drawerBody").querySelectorAll("[data-issuer-btn]").forEach(btn=>{
     btn.onclick = ()=>{
       const iss = btn.getAttribute("data-issuer-btn");
-      if(openGroups.has(iss)) openGroups.delete(iss); else openGroups.add(iss);
+      if(addOpenGroups.has(iss)) addOpenGroups.delete(iss); else addOpenGroups.add(iss);
       btn.closest(".igroup").classList.toggle("closed");
     };
   });
-  $("drawerBody").querySelectorAll("input[data-card]").forEach(cb=>{
-    cb.addEventListener("change", ()=>{
-      const id = cb.getAttribute("data-card");
-      if(cb.checked){
-        if(!state.selected.includes(id)) state.selected.push(id);
-        openGroups.add(cardById(id).issuer);
-      } else {
-        state.selected = state.selected.filter(x=>x!==id);
-      }
+  const tg = $("addToggle");
+  if(tg) tg.onclick = ()=>{ addOpen = !addOpen; buildDrawer(); };
+  $("drawerBody").querySelectorAll("[data-remove]").forEach(btn=>{
+    btn.onclick = ()=>{
+      const id = btn.getAttribute("data-remove");
+      state.selected = state.selected.filter(x=>x!==id);
       saveState(); updateBadge(); buildDrawer(); refreshResult();
-    });
+    };
+  });
+  $("drawerBody").querySelectorAll("[data-add]").forEach(btn=>{
+    btn.onclick = ()=>{
+      const id = btn.getAttribute("data-add");
+      if(!state.selected.includes(id)) state.selected.push(id);
+      saveState(); updateBadge(); buildDrawer(); refreshResult();
+    };
   });
   $("drawerBody").querySelectorAll("[data-capchip]").forEach(ch=>{
     ch.onclick = ()=>{
@@ -891,7 +929,8 @@ function buildDrawer(){
   });
 }
 function openDrawer(){
-  openGroups.clear();
+  addOpenGroups.clear();
+  addOpen = false;
   buildDrawer();
   $("drawer").classList.add("open");
   $("backdrop").classList.add("open");
