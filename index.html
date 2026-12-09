@@ -64,8 +64,16 @@ body{
   -webkit-backdrop-filter:blur(18px) saturate(1.5); backdrop-filter:blur(18px) saturate(1.5);
 }
 header{display:flex; align-items:center; gap:12px; margin:6px 2px 16px}
-.logo{width:46px; height:46px; flex:0 0 auto; filter:drop-shadow(0 6px 14px rgba(10,122,67,.35)); animation:pop .6s var(--spring) both}
+.logobtn{position:relative; border:0; background:none; padding:0; cursor:pointer; flex:0 0 auto; transition:transform .16s var(--spring)}
+.logobtn:active{transform:scale(.92)}
+.logo{width:46px; height:46px; display:block; filter:drop-shadow(0 6px 14px rgba(10,122,67,.35)); animation:pop .6s var(--spring) both}
 @keyframes pop{ from{ transform:scale(.6); opacity:0 } to{ transform:scale(1); opacity:1 } }
+.badge{
+  position:absolute; top:-6px; right:-8px; min-width:21px; height:21px; padding:0 5px;
+  border-radius:999px; background:linear-gradient(135deg,#f26066,#e5484d); color:#fff;
+  font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center;
+  box-shadow:0 4px 10px rgba(229,72,77,.4); border:2px solid rgba(255,255,255,.85);
+}
 h1{font-size:30px; line-height:1.05; margin:0; letter-spacing:-.02em; font-weight:800}
 .updated{margin-left:auto; text-align:right; font-size:12px; color:var(--muted); line-height:1.35}
 .updated b{display:block; color:var(--ink); font-size:12.5px}
@@ -259,6 +267,75 @@ details[open ] summary::before{content:"▾ "}
 @media (prefers-color-scheme: dark){ .toggleall{color:var(--green2)} }
 .foot{margin-top:22px; text-align:center; font-size:13px; color:var(--muted); line-height:1.55; padding:0 8px}
 [hidden]{display:none !important}
+/* ============ drawer ============ */
+.backdrop{
+  position:fixed; inset:0; z-index:39; background:rgba(8,20,13,.38);
+  opacity:0; pointer-events:none; transition:opacity .3s var(--ease);
+  -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
+}
+.backdrop.open{opacity:1; pointer-events:auto}
+.drawer{
+  position:fixed; top:0; left:0; bottom:0; z-index:40; width:min(87vw,348px);
+  transform:translateX(-106%); transition:transform .42s var(--spring);
+  background:var(--glass); border-right:1px solid var(--stroke);
+  -webkit-backdrop-filter:blur(24px) saturate(1.6); backdrop-filter:blur(24px) saturate(1.6);
+  box-shadow:20px 0 50px rgba(0,0,0,.25);
+  overflow-y:auto; padding:calc(16px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+  border-radius:0 26px 26px 0;
+}
+.drawer.open{transform:translateX(0)}
+.dhead{display:flex; align-items:center; justify-content:space-between; margin-bottom:4px}
+.dhead b{font-size:21px; letter-spacing:-.01em}
+.dclose{
+  width:36px; height:36px; border-radius:50%; border:1px solid var(--stroke); cursor:pointer;
+  background:var(--field); color:var(--ink); font-size:16px; line-height:1;
+}
+.dhint{font-size:13.5px; color:var(--muted); line-height:1.45; margin-bottom:12px}
+.igroup{border:1px solid var(--stroke); border-radius:18px; margin-bottom:10px; background:var(--glass2); overflow:hidden}
+.ihead{
+  width:100%; display:flex; align-items:center; gap:8px; border:0; cursor:pointer; font:inherit;
+  background:transparent; color:var(--ink); font-weight:800; font-size:16px; padding:13px 14px; text-align:left;
+}
+.ihead .cnt{font-size:12.5px; font-weight:700; color:var(--green); background:rgba(18,183,106,.14); padding:2px 8px; border-radius:999px}
+@media (prefers-color-scheme: dark){ .ihead .cnt{color:var(--green2)} }
+.ihead .chev{margin-left:auto; color:var(--muted); transition:transform .3s var(--ease)}
+.igroup.closed .ihead .chev{transform:rotate(-90deg)}
+.icards{display:block; padding:2px 10px 10px}
+.igroup.closed .icards{display:none}
+.crow{display:flex; align-items:center; gap:11px; padding:9px 4px}
+.crow .cmeta{flex:1; min-width:0}
+.crow .cmeta b{display:block; font-size:15.5px}
+.crow .cmeta span{font-size:12.5px; color:var(--muted); line-height:1.35; display:block}
+.cbox{position:relative; flex:0 0 auto; margin:0}
+.cbox input{position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer}
+.cbox .box{
+  width:26px; height:26px; border-radius:9px; border:2px solid var(--muted); display:block;
+  transition:all .2s var(--spring); position:relative;
+}
+.cbox input:checked + .box{background:linear-gradient(135deg, var(--green2), var(--green)); border-color:transparent; transform:scale(1.04)}
+.cbox input:checked + .box::after{
+  content:""; position:absolute; left:8px; top:4px; width:6px; height:11px;
+  border:solid #fff; border-width:0 3px 3px 0; transform:rotate(42deg);
+}
+.csettings{
+  margin:2px 4px 10px 41px; padding:11px 12px; border-radius:14px;
+  background:var(--field); border:1px solid var(--stroke); animation:fadeup .35s var(--spring) both;
+}
+.csettings .caplabel{font-size:13px; font-weight:700; margin-bottom:7px}
+.csettings .caplabel span{color:var(--muted); font-weight:600}
+.chips{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:9px}
+.chip{
+  border:1px solid var(--stroke); background:transparent; color:var(--muted); cursor:pointer;
+  font:inherit; font-size:13px; font-weight:700; padding:6px 11px; border-radius:999px;
+  transition:all .2s var(--ease);
+}
+.chip.on{background:linear-gradient(135deg, var(--green2), var(--green)); color:#fff; border-color:transparent}
+.spentrow{display:flex; align-items:center; gap:8px}
+.spentrow label{margin:0; flex:1}
+.spentrow input{width:96px; flex:0 0 auto; font-size:15px; padding:8px 10px}
+.remain{font-size:12.5px; color:var(--muted); margin-top:7px}
+.remain b{color:var(--green)}
+@media (prefers-color-scheme: dark){ .remain b{color:var(--green2)} }
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
 }
@@ -267,7 +344,10 @@ details[open ] summary::before{content:"▾ "}
 <body>
 <div class="wrap">
   <header>
-    <svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0a7a43"/><g transform="rotate(-8 256 256)"><rect x="76" y="166" width="360" height="232" rx="30" fill="#ffffff"/><rect x="76" y="226" width="360" height="46" fill="#0a7a43"/><circle cx="368" cy="330" r="26" fill="#f2b705"/><path d="M118 330h150" stroke="#0a7a43" stroke-width="22" stroke-linecap="round"/></g></svg>
+    <button class="logobtn" id="logoBtn" type="button" aria-label="Choose your cards">
+      <svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0a7a43"/><g transform="rotate(-8 256 256)"><rect x="76" y="166" width="360" height="232" rx="30" fill="#ffffff"/><rect x="76" y="226" width="360" height="46" fill="#0a7a43"/><circle cx="368" cy="330" r="26" fill="#f2b705"/><path d="M118 330h150" stroke="#0a7a43" stroke-width="22" stroke-linecap="round"/></g></svg>
+      <span class="badge" id="cardBadge">5</span>
+    </button>
     <h1>Which card?</h1>
     <div class="updated">offers<b id="updated">Dec 9, 2026</b></div>
   </header>
@@ -331,6 +411,8 @@ details[open ] summary::before{content:"▾ "}
             <option value="drugstore">Drugstore</option>
             <option value="entertainment">Entertainment</option>
             <option value="shopping">Shopping</option>
+            <option value="travel">Travel</option>
+            <option value="gas">Gas</option>
             <option value="other">Everything else</option>
           </select>
         </div>
@@ -385,6 +467,8 @@ details[open ] summary::before{content:"▾ "}
           <option value="drugstore">Drugstore</option>
           <option value="entertainment">Entertainment</option>
           <option value="shopping">Shopping</option>
+          <option value="travel">Travel</option>
+          <option value="gas">Gas</option>
           <option value="other">Everything else</option>
         </select>
       </div>
@@ -405,6 +489,14 @@ details[open ] summary::before{content:"▾ "}
   </div>
 </div>
 
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="dhead"><b>My cards</b><button class="dclose" id="drawerClose" type="button" aria-label="Close">✕</button></div>
+  <div class="dhint">Pick your issuer, check the cards you have. Rotating categories and caps sit right under each card, set them once and the answers just use them.</div>
+  <div id="drawerBody"></div>
+  <button class="go" id="drawerDone" type="button">Done</button>
+</aside>
+
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
 "use strict";
@@ -412,59 +504,66 @@ details[open ] summary::before{content:"▾ "}
 const FALLBACK = {"updated":"2026-12-09","chaseOffers":[{"merchant":"lululemon","aliases":["lululemon"],"kind":"pct","rate":10,"cap":25,"expires":"2026-12-16","minSpend":0},{"merchant":"Vineyard Vines","aliases":["vineyard vines"],"kind":"pct","rate":10,"cap":25,"expires":"2026-12-31","minSpend":0},{"merchant":"Fanatics","aliases":["fanatics"],"kind":"fixed","amount":15,"minSpend":150,"expires":"2026-12-31"},{"merchant":"YouTube Channel Memberships","aliases":["youtube"],"kind":"pct","rate":100,"cap":null,"expires":"2026-12-20","minSpend":0}],"capitalOneOnline":[{"merchant":"lululemon","rate":15},{"merchant":"adidas","rate":15,"note":"Up to 15%. Sambas, Gazelles and Spezials 15%, EVO SL 5%."},{"merchant":"Skechers","rate":23},{"merchant":"Columbia","rate":19},{"merchant":"CVS","rate":16},{"merchant":"Walgreens","rate":14},{"merchant":"Banana Republic","rate":11},{"merchant":"Bloomingdale's","rate":8},{"merchant":"Alo Yoga","rate":7},{"merchant":"J.Crew","rate":6},{"merchant":"Nike","rate":5},{"merchant":"Bonobos","rate":3},{"merchant":"Kohl's","rate":10},{"merchant":"Macy's","rate":8},{"merchant":"Hotels.com","rate":8},{"merchant":"Expedia","rate":4},{"merchant":"Lowe's","rate":7},{"merchant":"Sam's Club","rate":4},{"merchant":"Petco","rate":6},{"merchant":"PetSmart","rate":6},{"merchant":"Ulta Beauty","rate":6},{"merchant":"Groupon","rate":10},{"merchant":"StubHub","rate":4},{"merchant":"Old Navy","rate":6},{"merchant":"Gap","rate":6},{"merchant":"Athleta","rate":6},{"merchant":"Banana Republic Factory","rate":11},{"merchant":"Under Armour","rate":8},{"merchant":"ASOS","rate":8},{"merchant":"eBay","rate":4},{"merchant":"Etsy","rate":3},{"merchant":"Chewy","rate":5},{"merchant":"Bed Bath & Beyond","rate":4},{"merchant":"Overstock","rate":4},{"merchant":"Wayfair","rate":3},{"merchant":"Viator","rate":6},{"merchant":"VRBO","rate":3},{"merchant":"Priceline","rate":4},{"merchant":"IHG Hotels","rate":6}],"capitalOneInStore":[{"merchant":"Panera Bread","aliases":["panera"],"rate":6},{"merchant":"REI","aliases":["rei"],"rate":5},{"merchant":"Nordstrom","aliases":["nordstrom"],"fixed":50,"note":"Up to $50 back. Has to be activated in the app first."},{"merchant":"Nordstrom Rack","aliases":["nordstrom rack"],"fixed":25,"note":"Up to $25 back. Has to be activated in the app first."},{"merchant":"Carhartt","aliases":["carhartt"],"rate":15},{"merchant":"Michael Kors","aliases":["michael kors"],"rate":18},{"merchant":"PUMA","aliases":["puma"],"rate":18},{"merchant":"Best Buy","aliases":["best buy"],"rate":6},{"merchant":"Petco","aliases":["petco"],"rate":12},{"merchant":"L.L.Bean","aliases":["l.l.bean","llbean","l l bean"],"rate":10},{"merchant":"Bojangles","aliases":["bojangles"],"rate":20},{"merchant":"Cicis Pizza","aliases":["cicis","cici's"],"rate":15},{"merchant":"Auntie Anne's","aliases":["auntie anne"],"rate":10},{"merchant":"Cinnabon","aliases":["cinnabon"],"rate":10}],"discoverQuarters":[{"id":"2026Q4","from":"2026-10-01","to":"2026-12-31","categories":["dining","entertainment"],"cap":1500,"status":"maxed","note":"Q4 5% categories were already maxed out, so Discover pays 1% until Jan 1."},{"id":"2027Q1","from":"2027-01-01","to":"2027-03-31","categories":["grocery","shopping"],"cap":1500,"status":"needs_activation","note":"Q1 2027: 5% at grocery stores, home improvement and department stores. Activate it before you shop in January, it is not retroactive."}],"merchantCategories":{"chipotle":"dining","bondi sushi":"dining","sweetgreen":"dining","starbucks":"dining","dunkin":"dining","mcdonald":"dining","shake shack":"dining","panera":"dining","cava":"dining","whole foods":"grocery","trader joe":"grocery","key food":"grocery","gristedes":"grocery","fairway":"grocery","wegmans":"grocery","cvs":"drugstore","walgreens":"drugstore","duane reade":"drugstore","rite aid":"drugstore","amc":"entertainment","regal":"entertainment","ticketmaster":"entertainment","stubhub":"entertainment","lululemon":"shopping","nike":"shopping","adidas":"shopping","target":"shopping","walmart":"shopping","best buy":"shopping","macy":"shopping","nordstrom":"shopping","amazon":"shopping"}};
 let DATA = FALLBACK;
 
-/* ============ cards ============ */
-const CARDS = [
-  { id:"robinhood", name:"Robinhood Gold", color:"#00c805", grad:"linear-gradient(135deg,#12d14f,#00a803 60%,#0a7a43)",
-    rate:()=>({pct:2.1, why:"about 2.1% back the way you redeem points"}) },
-  { id:"freedom", name:"Freedom Unlimited", color:"#2f6df6", grad:"linear-gradient(135deg,#5b8cff,#2f6df6 55%,#173ea8)",
-    rate:(ctx)=>{
-      if(ctx.category==="dining"||ctx.category==="drugstore") return {pct:3, why:"3% "+(ctx.category==="dining"?"dining":"drugstores")};
-      return {pct:1.5, why:"1.5% back"};
-    },
-    offer:(ctx)=>{
-      const o = DATA.chaseOffers.find(o=>matchName(ctx,o));
-      if(!o) return null;
-      if(today() > o.expires) return null;
-      if(ctx.amount>0 && o.minSpend && ctx.amount < o.minSpend) return null;
-      let val, label;
-      if(o.kind==="pct"){ val = ctx.amount>0 ? Math.min(ctx.amount*o.rate/100, o.cap==null?Infinity:o.cap) : null; label = o.rate+"% back at "+o.merchant+" (Chase Offer, ends "+fmtDate(o.expires)+")"; }
-      else { val = o.amount; label = "$"+o.amount+" back at "+o.merchant+" (Chase Offer, ends "+fmtDate(o.expires)+")"; }
-      return { value:val, label };
-    } },
-  { id:"savor", name:"Savor", color:"#e8590c", grad:"linear-gradient(135deg,#ff922b,#e8590c 55%,#b03a2e)",
-    rate:(ctx)=>{
-      if(["dining","entertainment","grocery"].includes(ctx.category)) return {pct:3, why:"3% "+ctx.category};
-      return {pct:1, why:"1% back"};
-    },
-    portal:(ctx)=>{
-      if(ctx.channel!=="online") return null;
-      const p = DATA.capitalOneOnline.find(p=>matchName(ctx,p));
-      if(!p) return null;
-      return { pct:p.rate, why:p.rate+"% through Capital One Offers online", warn:"Click through Capital One Offers first and pay with Savor. A promo code from somewhere else can kill the offer."+(p.note?" "+p.note:"") };
-    },
-    inStoreOffer:(ctx)=>{
-      if(ctx.channel!=="store") return null;
-      const o = DATA.capitalOneInStore.find(o=>matchName(ctx,o));
-      if(!o) return null;
-      if(o.fixed) return { value:o.fixed, label:"Up to $"+o.fixed+" back at "+o.merchant+" (Capital One Offer)", warn:o.note||null };
-      return { pct:o.rate, label:o.rate+"% back at "+o.merchant+" (Capital One Offer)" };
-    } },
-  { id:"prime", name:"Prime Visa", color:"#ff9900", grad:"linear-gradient(135deg,#37475a,#232f3e 60%,#131921)",
-    rate:(ctx)=>{
-      if(/amazon|whole foods/i.test(ctx.place)) return {pct:5, why:"5% at Amazon / Whole Foods"};
-      return {pct:1, why:"1% back"};
-    } },
-  { id:"discover", name:"Discover it", color:"#f48120", grad:"linear-gradient(135deg,#ffa94d,#f48120 55%,#d9480f)",
-    rate:(ctx)=>{
-      const q = activeQuarter();
-      if(q && q.categories.includes(ctx.category)){
-        if(q.status==="maxed") return {pct:1, why:"1% (this quarter's 5% is maxed out)", warn:q.note};
-        const w = q.status==="needs_activation" ? q.note : null;
-        return {pct:5, why:"5% this quarter ("+ctx.category+")", warn:w};
-      }
-      return {pct:1, why:"1% back"};
-    } }
+/* ============ card catalog ============ */
+const CATS = ["dining","grocery","drugstore","entertainment","shopping","travel","gas"];
+const CATALOG = [
+  {id:"freedom", issuer:"Chase", name:"Freedom Unlimited", color:"#2f6df6", grad:"linear-gradient(135deg,#5b8cff,#2f6df6 55%,#173ea8)", rates:{dining:3, drugstore:3}, def:1.5, blurb:"3% dining & drugstores, 1.5% everything else. Your Chase Offers ride on this card."},
+  {id:"flex", issuer:"Chase", name:"Freedom Flex", color:"#5b8cff", grad:"linear-gradient(135deg,#7ea6ff,#5b8cff 55%,#2f4fb0)", rates:{dining:3, drugstore:3}, def:1, blurb:"5% rotating categories, 3% dining & drugstores", caps:[{id:"flex-q", label:"Rotating 5%", pct:5, capSpend:1500, period:"quarter", pickCats:true, cats:[], spent:0}]},
+  {id:"sapphire", issuer:"Chase", name:"Sapphire Preferred", color:"#1c3f94", grad:"linear-gradient(135deg,#3d5fb8,#1c3f94 60%,#101f4d)", rates:{dining:3, travel:2}, def:1, blurb:"3% dining, 2% travel (points)"},
+  {id:"prime", issuer:"Chase", name:"Prime Visa", color:"#ff9900", grad:"linear-gradient(135deg,#37475a,#232f3e 60%,#131921)", rates:{}, def:1, placeBonus:{re:/amazon|whole foods/i, pct:5, why:"5% at Amazon / Whole Foods"}, blurb:"5% at Amazon & Whole Foods"},
+  {id:"savor", issuer:"Capital One", name:"Savor", color:"#e8590c", grad:"linear-gradient(135deg,#ff922b,#e8590c 55%,#b03a2e)", rates:{dining:3, entertainment:3, grocery:3}, def:1, blurb:"3% dining, entertainment & groceries. Capital One Offers ride on this card."},
+  {id:"quicksilver", issuer:"Capital One", name:"Quicksilver", color:"#8a94a6", grad:"linear-gradient(135deg,#aeb8c6,#8a94a6 55%,#5c6575)", rates:{}, def:1.5, blurb:"1.5% on everything"},
+  {id:"venturex", issuer:"Capital One", name:"Venture X", color:"#3b3b98", grad:"linear-gradient(135deg,#5a5ac2,#3b3b98 55%,#23235e)", rates:{}, def:2, whyFlat:"2 miles per $1", blurb:"2 miles per $1 on everything"},
+  {id:"discover", issuer:"Discover", name:"Discover it", color:"#f48120", grad:"linear-gradient(135deg,#ffa94d,#f48120 55%,#d9480f)", rates:{}, def:1, blurb:"5% rotating categories, up to $1,500 a quarter", caps:[{id:"disc-q", label:"Rotating 5%", pct:5, capSpend:1500, period:"quarter", pickCats:true, cats:["dining","entertainment"], spent:1500, fromData:true}]},
+  {id:"discmiles", issuer:"Discover", name:"Discover it Miles", color:"#e8590c", grad:"linear-gradient(135deg,#ff922b,#e8590c 55%,#a61e0f)", rates:{}, def:1.5, whyFlat:"1.5 miles per $1", blurb:"1.5 miles per $1 on everything"},
+  {id:"amexgold", issuer:"American Express", name:"Amex Gold", color:"#c9a227", grad:"linear-gradient(135deg,#e3c766,#c9a227 55%,#8f6f14)", rates:{dining:4, grocery:4}, def:1, blurb:"4% dining & U.S. supermarkets (points)"},
+  {id:"bcp", issuer:"American Express", name:"Blue Cash Preferred", color:"#2e77d0", grad:"linear-gradient(135deg,#5b9be0,#2e77d0 55%,#1a4f94)", rates:{gas:3}, def:1, blurb:"6% U.S. supermarkets up to $6,000 a year, 3% gas", caps:[{id:"bcp-groc", label:"6% supermarkets", pct:6, capSpend:6000, period:"year", cats:["grocery"], spent:0}]},
+  {id:"bce", issuer:"American Express", name:"Blue Cash Everyday", color:"#57a7e8", grad:"linear-gradient(135deg,#85c2f2,#57a7e8 55%,#2b6cb0)", rates:{grocery:3, gas:3, shopping:3}, def:1, blurb:"3% supermarkets, gas & online retail (each capped yearly)"},
+  {id:"plat", issuer:"American Express", name:"Amex Platinum", color:"#9aa3ad", grad:"linear-gradient(135deg,#c3ccd4,#9aa3ad 55%,#5f6871)", rates:{travel:5}, def:1, blurb:"5% on flights booked with airlines (points)"},
+  {id:"doublecash", issuer:"Citi", name:"Double Cash", color:"#2557a7", grad:"linear-gradient(135deg,#4a7cc4,#2557a7 55%,#14305e)", rates:{}, def:2, blurb:"2% on everything"},
+  {id:"customcash", issuer:"Citi", name:"Custom Cash", color:"#3d8bfd", grad:"linear-gradient(135deg,#6fa8ff,#3d8bfd 55%,#1f5fb8)", rates:{}, def:1, blurb:"5% in your top category, up to $500 a month", caps:[{id:"cc-mo", label:"5% top category", pct:5, capSpend:500, period:"month", pickCats:true, maxCats:1, cats:["dining"], spent:0}]},
+  {id:"activecash", issuer:"Wells Fargo", name:"Active Cash", color:"#d71e2b", grad:"linear-gradient(135deg,#e85d66,#d71e2b 55%,#8f1019)", rates:{}, def:2, blurb:"2% on everything"},
+  {id:"autograph", issuer:"Wells Fargo", name:"Autograph", color:"#7a1f3d", grad:"linear-gradient(135deg,#a33a5c,#7a1f3d 55%,#4d1226)", rates:{dining:3, travel:3, gas:3, entertainment:3}, def:1, blurb:"3% dining, travel, gas & streaming"},
+  {id:"bofacustom", issuer:"Bank of America", name:"Customized Cash", color:"#c41230", grad:"linear-gradient(135deg,#dd4a68,#c41230 55%,#7d0b1f)", rates:{grocery:2}, def:1, blurb:"3% in a category you pick, 2% groceries", pick:{pct:3, options:["dining","shopping","travel","gas","drugstore","entertainment"], max:1}},
+  {id:"bofaunlimited", issuer:"Bank of America", name:"Unlimited Cash", color:"#e31837", grad:"linear-gradient(135deg,#ef5b74,#e31837 55%,#96102a)", rates:{}, def:1.5, blurb:"1.5% on everything"},
+  {id:"altitudego", issuer:"U.S. Bank", name:"Altitude Go", color:"#0c2340", grad:"linear-gradient(135deg,#2c4a73,#0c2340 60%,#050f1d)", rates:{dining:4, grocery:2, gas:2}, def:1, blurb:"4% dining, 2% groceries & gas (points)"},
+  {id:"cashplus", issuer:"U.S. Bank", name:"Cash+", color:"#274a77", grad:"linear-gradient(135deg,#4a6ea3,#274a77 55%,#12283f)", rates:{}, def:1, blurb:"5% in two categories you pick", pick:{pct:5, options:["dining","grocery","shopping","entertainment","gas","travel"], max:2}},
+  {id:"robinhood", issuer:"Robinhood", name:"Robinhood Gold", color:"#00c805", grad:"linear-gradient(135deg,#12d14f,#00a803 60%,#0a7a43)", rates:{}, def:2.1, whyFlat:"about 2.1% back the way you redeem points", blurb:"3% in points, about 2.1% as statement credit"},
+  {id:"apple", issuer:"Apple", name:"Apple Card", color:"#555555", grad:"linear-gradient(135deg,#8a8a8e,#555555 55%,#2c2c2e)", rates:{}, def:2, whyFlat:"2% with Apple Pay", blurb:"2% with Apple Pay, 1% with the physical card"}
 ];
+const ISSUERS = [];
+for(const c of CATALOG){ if(!ISSUERS.includes(c.issuer)) ISSUERS.push(c.issuer); }
+function cardById(id){ return CATALOG.find(c=>c.id===id); }
+function capById(capId){ for(const c of CATALOG){ for(const cap of (c.caps||[])){ if(cap.id===capId) return cap; } } return null; }
+
+/* ============ state (saved on this device) ============ */
+const LS_KEY = "whichcard.v1";
+const store = (typeof localStorage !== "undefined") ? localStorage : null;
+function defaultState(){ return { selected:["robinhood","freedom","savor","prime","discover"], capSpent:{}, capCats:{}, choices:{}, customized:{} }; }
+let state = defaultState();
+function loadState(){
+  if(!store) return;
+  try{
+    const raw = store.getItem(LS_KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      if(s && Array.isArray(s.selected)) state = Object.assign(defaultState(), s);
+    }
+  }catch(e){}
+}
+function saveState(){ if(!store) return; try{ store.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+loadState();
+function capCats(cap){ return state.capCats[cap.id] || cap.cats || []; }
+function capSpent(cap){ return state.capSpent[cap.id] != null ? state.capSpent[cap.id] : (cap.spent || 0); }
+function capRemaining(cap){ return Math.max(0, cap.capSpend - capSpent(cap)); }
+function syncDiscoverDefaults(){
+  const cap = capById("disc-q");
+  if(!cap || state.customized["disc-q"]) return;
+  const q = activeQuarter();
+  if(!q) return;
+  state.capCats["disc-q"] = q.categories.slice();
+  state.capSpent["disc-q"] = q.status === "maxed" ? q.cap : 0;
+}
 
 /* ============ helpers ============ */
 const $ = id=>document.getElementById(id);
@@ -489,31 +588,110 @@ function guessCategory(place){
   if(/market|grocery|foods|supermarket/.test(p)) return "grocery";
   if(/pharmacy|drug/.test(p)) return "drugstore";
   if(/theatre|theater|cinema|movies|tickets|arena|stadium/.test(p)) return "entertainment";
+  if(/hotel|airline|flight|airbnb|motel|resort/.test(p)) return "travel";
+  if(/gas station|shell|exxon|chevron|mobil|bp |sunoco|fuel/.test(p)) return "gas";
   return "shopping";
 }
-function evaluate(ctx){
-  const out = [];
-  for(const card of CARDS){
-    let pct = 0, parts = [], warns = [];
-    const r = card.rate(ctx); pct += r.pct; parts.push(r.why); if(r.warn) warns.push(r.warn);
-    let fixed = 0;
-    if(card.portal){ const po = card.portal(ctx); if(po){ pct += po.pct; parts.push(po.why); if(po.warn) warns.push(po.warn); } }
-    if(card.inStoreOffer){ const io = card.inStoreOffer(ctx); if(io){ if(io.pct){ pct += io.pct; parts.push(io.label); } if(io.value){ fixed += io.value; parts.push(io.label); } if(io.warn) warns.push(io.warn); } }
-    if(card.offer){ const of = card.offer(ctx); if(of){ if(of.value!=null){ fixed += of.value; } parts.push(of.label); } }
-    const value = ctx.amount>0 ? ctx.amount*pct/100 + fixed : null;
-    out.push({ card, pct, fixed, value, why:parts.join(" + "), warns });
-  }
-  out.sort((a,b)=>{
-    if(a.value!=null && b.value!=null) return b.value-a.value;
-    return (b.pct+b.fixed) - (a.pct+a.fixed);
-  });
-  return out;
-}
 function money(n){ return "$"+n.toFixed(2); }
+function money0(n){ return "$"+Math.round(n).toLocaleString("en-US"); }
 function trimPct(p){ return (Math.round(p*10)/10).toString(); }
 function pctLabel(r){ return r.fixed>0 ? (r.pct>0? trimPct(r.pct)+"% + $"+r.fixed : "$"+r.fixed+" back") : trimPct(r.pct)+"%"; }
 function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function catLabel(c){ return {dining:"Dining",grocery:"Groceries",drugstore:"Drugstore",entertainment:"Entertainment",shopping:"Store",other:"Store"}[c]||"Store"; }
+function catLabel(c){ return {dining:"Dining",grocery:"Groceries",drugstore:"Drugstore",entertainment:"Entertainment",shopping:"Shopping",travel:"Travel",gas:"Gas",other:"Store"}[c]||"Store"; }
+
+/* ============ engine ============ */
+function cardEval(def, ctx){
+  let base = (def.rates && ctx.category in def.rates) ? def.rates[ctx.category] : def.def;
+  let parts = [], warns = [];
+  let placeHit = false;
+  if(def.placeBonus && def.placeBonus.re.test(ctx.place)){
+    base = Math.max(base, def.placeBonus.pct); placeHit = true;
+  }
+  if(def.pick){
+    const chosen = state.choices[def.id] || [];
+    if(chosen.includes(ctx.category) && def.pick.pct > base) base = def.pick.pct;
+  }
+  let capInfo = null;
+  for(const cap of (def.caps || [])){
+    if(!capCats(cap).includes(ctx.category)) continue;
+    const remaining = capRemaining(cap);
+    capInfo = { cap, remaining };
+    if(remaining <= 0) warns.push("The "+cap.pct+"% "+cap.label.toLowerCase()+" cap is used up for this "+cap.period+".");
+    if(cap.fromData){
+      const q = activeQuarter();
+      if(q && q.status === "needs_activation" && remaining > 0) warns.push(q.note);
+    }
+  }
+  if(capInfo && capInfo.remaining > 0){
+    parts.push(capInfo.cap.pct+"% "+capInfo.cap.label.toLowerCase()+" ("+money0(capInfo.remaining)+" of cap left this "+capInfo.cap.period+")");
+    if(placeHit) parts.push(def.placeBonus.why);
+  } else if(placeHit){
+    parts.push(def.placeBonus.why);
+  } else if(def.rates && ctx.category in def.rates){
+    parts.push(base+"% "+ctx.category);
+  } else if(def.pick && (state.choices[def.id] || []).includes(ctx.category)){
+    parts.push(base+"% in your picked category");
+  } else {
+    parts.push(def.whyFlat || (trimPct(base)+"% back"));
+  }
+  let fixed = 0;
+  if(def.id === "freedom"){
+    const o = DATA.chaseOffers.find(o=>matchName(ctx,o));
+    if(o && today() <= o.expires && !(ctx.amount>0 && o.minSpend && ctx.amount < o.minSpend)){
+      if(o.kind === "pct"){
+        if(ctx.amount > 0) fixed += Math.min(ctx.amount*o.rate/100, o.cap == null ? Infinity : o.cap);
+        parts.push(o.rate+"% back at "+o.merchant+" (Chase Offer, ends "+fmtDate(o.expires)+")");
+      } else {
+        fixed += o.amount;
+        parts.push("$"+o.amount+" back at "+o.merchant+" (Chase Offer, ends "+fmtDate(o.expires)+")");
+      }
+    }
+  }
+  if(def.id === "savor"){
+    if(ctx.channel === "online"){
+      const p = DATA.capitalOneOnline.find(p=>matchName(ctx,p));
+      if(p){
+        parts.push(p.rate+"% through Capital One Offers online");
+        warns.push("Click through Capital One Offers first and pay with Savor. A promo code from somewhere else can kill the offer."+(p.note ? " "+p.note : ""));
+        let value0 = null;
+        const portalPct = p.rate;
+        let v = null;
+        if(ctx.amount > 0) v = ctx.amount*(base+portalPct)/100 + fixed;
+        return finishEval(def, ctx, base+portalPct, v, parts, warns, fixed);
+      }
+    }
+    if(ctx.channel === "store"){
+      const io = DATA.capitalOneInStore.find(o=>matchName(ctx,o));
+      if(io){
+        if(io.fixed){ fixed += io.fixed; parts.push("Up to $"+io.fixed+" back at "+io.merchant+" (Capital One Offer)"); if(io.note) warns.push(io.note); }
+        else { parts.push(io.rate+"% back at "+io.merchant+" (Capital One Offer)"); if(ctx.amount > 0) return finishEval(def, ctx, base+io.rate, ctx.amount*(base+io.rate)/100 + fixed, parts, warns, fixed); return finishEval(def, ctx, base+io.rate, null, parts, warns, fixed); }
+      }
+    }
+  }
+  let value = null;
+  if(ctx.amount > 0){
+    if(capInfo && capInfo.remaining > 0){
+      const cappedAmt = Math.min(ctx.amount, capInfo.remaining);
+      value = cappedAmt*capInfo.cap.pct/100 + (ctx.amount - cappedAmt)*base/100 + fixed;
+      if(ctx.amount > capInfo.remaining) warns.push("Only "+money(capInfo.remaining)+" left at "+capInfo.cap.pct+"% this "+capInfo.cap.period+", the rest earns the base rate.");
+    } else {
+      value = ctx.amount*base/100 + fixed;
+    }
+  }
+  const headline = (capInfo && capInfo.remaining > 0) ? Math.max(base, capInfo.cap.pct) : base;
+  return finishEval(def, ctx, headline, value, parts, warns, fixed);
+}
+function finishEval(def, ctx, pct, value, parts, warns, fixed){
+  return { card: def, pct, fixed, value, why: parts.join(" + "), warns };
+}
+function evaluate(ctx){
+  const out = CATALOG.filter(d=>state.selected.includes(d.id)).map(d=>cardEval(d, ctx));
+  out.sort((a,b)=>{
+    if(a.value != null && b.value != null) return b.value - a.value;
+    return (b.pct + b.fixed) - (a.pct + a.fixed);
+  });
+  return out;
+}
 </script>
 <script>
 "use strict";
@@ -537,8 +715,15 @@ function setChannel(c){
 document.querySelectorAll(".chseg button").forEach(b=>{ b.onclick = ()=>setChannel(b.getAttribute("data-ch")); });
 
 /* ============ result rendering ============ */
+let lastCtx = null;
 function showResult(ctx){
+  lastCtx = ctx;
   const res = evaluate(ctx);
+  if(!res.length){
+    $("result").innerHTML = '<div class="panel glass" style="text-align:center"><b>No cards picked yet.</b><div class="vex">Tap the card icon up top and check the cards you have.</div></div>';
+    $("result").scrollIntoView({behavior:"smooth", block:"nearest"});
+    return;
+  }
   const win = res[0];
   const amtLine = ctx.amount>0
     ? '<div class="amt">'+money(win.value)+' back on '+money(ctx.amount)+'</div>'
@@ -571,11 +756,141 @@ function showResult(ctx){
   };
   $("result").scrollIntoView({behavior:"smooth", block:"nearest"});
 }
+function refreshResult(){ if(lastCtx) showResult(lastCtx); }
 function runCheck(place, amountStr, catSel){
   const amt = parseFloat(amountStr)||0;
   const cat = (catSel && catSel!=="auto") ? catSel : guessCategory(place||"");
   showResult({ place: place||"", amount: amt, category: cat, channel });
 }
+
+/* ============ card drawer ============ */
+const openGroups = new Set(ISSUERS.filter(i=>CATALOG.some(c=>c.issuer===i && state.selected.includes(c.id))));
+function updateBadge(){ $("cardBadge").textContent = state.selected.length; }
+function remainText(cap){
+  const rem = capRemaining(cap);
+  return rem>0 ? '<b>'+money0(rem)+'</b> of cap left this '+cap.period : 'Cap used up for this '+cap.period;
+}
+function settingsHTML(c){
+  let h = "";
+  for(const cap of (c.caps || [])){
+    h += '<div class="csettings"><div class="caplabel">'+cap.pct+'% · '+escapeHtml(cap.label)+' <span>· '+money0(cap.capSpend)+' cap per '+cap.period+'</span></div>';
+    if(cap.pickCats){
+      h += '<div class="chips">' + CATS.map(cat=>{
+        const on = capCats(cap).includes(cat);
+        return '<button type="button" class="chip'+(on?' on':'')+'" data-capchip="'+cap.id+'" data-cat="'+cat+'">'+catLabel(cat)+'</button>';
+      }).join("") + '</div>';
+    }
+    h += '<div class="spentrow"><label for="spent-'+cap.id+'">Already spent toward cap</label><input type="number" id="spent-'+cap.id+'" data-spent="'+cap.id+'" inputmode="decimal" min="0" step="1" value="'+(capSpent(cap) || "")+'" placeholder="0"></div>';
+    h += '<div class="remain" id="rem-'+cap.id+'">'+remainText(cap)+'</div></div>';
+  }
+  if(c.pick){
+    const chosen = state.choices[c.id] || [];
+    h += '<div class="csettings"><div class="caplabel">'+c.pick.pct+'% category <span>· pick '+(c.pick.max===1 ? 'one' : 'up to '+c.pick.max)+'</span></div><div class="chips">' + c.pick.options.map(cat=>{
+      const on = chosen.includes(cat);
+      return '<button type="button" class="chip'+(on?' on':'')+'" data-pickchip="'+c.id+'" data-cat="'+cat+'">'+catLabel(cat)+'</button>';
+    }).join("") + '</div></div>';
+  }
+  return h;
+}
+function renderDrawerHTML(){
+  let html = "";
+  for(const issuer of ISSUERS){
+    const cards = CATALOG.filter(c=>c.issuer===issuer);
+    const onCount = cards.filter(c=>state.selected.includes(c.id)).length;
+    html += '<div class="igroup'+(openGroups.has(issuer) ? '' : ' closed')+'" data-issuer="'+escapeHtml(issuer)+'">';
+    html += '<button class="ihead" type="button" data-issuer-btn="'+escapeHtml(issuer)+'">'+escapeHtml(issuer)+(onCount ? '<span class="cnt">'+onCount+' on</span>' : '')+'<span class="chev">▾</span></button>';
+    html += '<div class="icards">';
+    for(const c of cards){
+      const on = state.selected.includes(c.id);
+      html += '<div class="crow"><label class="cbox"><input type="checkbox" data-card="'+c.id+'"'+(on ? ' checked' : '')+'><span class="box"></span></label><div class="cmeta"><b>'+escapeHtml(c.name)+'</b><span>'+escapeHtml(c.blurb)+'</span></div><span class="dot" style="background:'+c.color+'"></span></div>';
+      if(on && ((c.caps && c.caps.length) || c.pick)) html += settingsHTML(c);
+    }
+    html += '</div></div>';
+  }
+  return html;
+}
+function buildDrawer(){
+  $("drawerBody").innerHTML = renderDrawerHTML();
+  $("drawerBody").querySelectorAll("[data-issuer-btn]").forEach(btn=>{
+    btn.onclick = ()=>{
+      const iss = btn.getAttribute("data-issuer-btn");
+      if(openGroups.has(iss)) openGroups.delete(iss); else openGroups.add(iss);
+      btn.closest(".igroup").classList.toggle("closed");
+    };
+  });
+  $("drawerBody").querySelectorAll("input[data-card]").forEach(cb=>{
+    cb.addEventListener("change", ()=>{
+      const id = cb.getAttribute("data-card");
+      if(cb.checked){
+        if(!state.selected.includes(id)) state.selected.push(id);
+        openGroups.add(cardById(id).issuer);
+      } else {
+        state.selected = state.selected.filter(x=>x!==id);
+      }
+      saveState(); updateBadge(); buildDrawer(); refreshResult();
+    });
+  });
+  $("drawerBody").querySelectorAll("[data-capchip]").forEach(ch=>{
+    ch.onclick = ()=>{
+      const cap = capById(ch.getAttribute("data-capchip"));
+      const cat = ch.getAttribute("data-cat");
+      let cats = capCats(cap).slice();
+      if(cats.includes(cat)) cats = cats.filter(x=>x!==cat);
+      else {
+        cats.push(cat);
+        if(cap.maxCats && cats.length > cap.maxCats) cats = cats.slice(cats.length - cap.maxCats);
+      }
+      state.capCats[cap.id] = cats;
+      state.customized[cap.id] = true;
+      saveState(); buildDrawer(); refreshResult();
+    };
+  });
+  $("drawerBody").querySelectorAll("[data-pickchip]").forEach(ch=>{
+    ch.onclick = ()=>{
+      const def = cardById(ch.getAttribute("data-pickchip"));
+      const cat = ch.getAttribute("data-cat");
+      let chosen = (state.choices[def.id] || []).slice();
+      if(chosen.includes(cat)) chosen = chosen.filter(x=>x!==cat);
+      else {
+        chosen.push(cat);
+        if(def.pick.max && chosen.length > def.pick.max) chosen = chosen.slice(chosen.length - def.pick.max);
+      }
+      state.choices[def.id] = chosen;
+      saveState(); buildDrawer(); refreshResult();
+    };
+  });
+  $("drawerBody").querySelectorAll("input[data-spent]").forEach(inp=>{
+    inp.addEventListener("input", ()=>{
+      const cap = capById(inp.getAttribute("data-spent"));
+      const el = $("rem-"+cap.id);
+      if(el){
+        const rem = Math.max(0, cap.capSpend - (parseFloat(inp.value) || 0));
+        el.innerHTML = rem>0 ? '<b>'+money0(rem)+'</b> of cap left this '+cap.period : 'Cap used up for this '+cap.period;
+      }
+    });
+    inp.addEventListener("change", ()=>{
+      const cap = capById(inp.getAttribute("data-spent"));
+      state.capSpent[cap.id] = parseFloat(inp.value) || 0;
+      state.customized[cap.id] = true;
+      saveState(); refreshResult();
+    });
+  });
+}
+function openDrawer(){
+  buildDrawer();
+  $("drawer").classList.add("open");
+  $("backdrop").classList.add("open");
+  $("drawer").setAttribute("aria-hidden", "false");
+}
+function closeDrawer(){
+  $("drawer").classList.remove("open");
+  $("backdrop").classList.remove("open");
+  $("drawer").setAttribute("aria-hidden", "true");
+}
+$("logoBtn").onclick = openDrawer;
+$("drawerClose").onclick = closeDrawer;
+$("drawerDone").onclick = closeDrawer;
+$("backdrop").onclick = closeDrawer;
 
 /* ============ forms ============ */
 $("qGo").onclick = ()=>{ setChannel("store"); runCheck($("qPlace").value.trim(), $("qAmount").value, "auto"); };
@@ -790,6 +1105,7 @@ $("nearBtn").onclick = ()=>{
       for(const p of places){
         p.win = evaluate({ place:p.name, amount:0, category:p.category, channel:"store" })[0];
       }
+      places = places.filter(p=>p.win);
       places.sort((a,b)=> ((b.win.pct + b.win.fixed) - (a.win.pct + a.win.fixed)) || (a.dist - b.dist));
       places = places.slice(0, 12);
       list.innerHTML = places.map((p,i)=>
@@ -825,6 +1141,8 @@ $("nearBtn").onclick = ()=>{
       if(j && j.chaseOffers) DATA = j;
     }
   }catch(e){}
+  syncDiscoverDefaults();
+  updateBadge();
   const label = fmtDate(DATA.updated);
   $("updated").textContent = label;
   $("footDate").textContent = label;
