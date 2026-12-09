@@ -1,555 +1,712 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Which Card</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Which Card">
-<meta name="theme-color" content="#0a7d4f">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
+<meta name="theme-color" content="#0a7a43">
 <link rel="apple-touch-icon" href="icon.svg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
+:root{
+  --green:#0a7a43; --green2:#12b76a; --teal:#0e9594; --lime:#a6e22e;
+  --ink:#0d1512; --muted:#5c6a62;
+  --glass:rgba(255,255,255,.58); --glass2:rgba(255,255,255,.38);
+  --stroke:rgba(255,255,255,.65); --shadow:0 10px 34px rgba(9,60,35,.16);
+  --card:#fff; --field:rgba(255,255,255,.72);
+  --radius:22px;
+  --spring:cubic-bezier(.22,1.25,.36,1); --ease:cubic-bezier(.22,.9,.28,1);
+}
+@media (prefers-color-scheme: dark){
   :root{
-    --accent:#0a7d4f; --accent-soft:#e6f4ec;
-    --bg:#f7f7f5; --surface:#ffffff; --surface2:#f0f0ee;
-    --text:#111312; --muted:#6b716e; --line:#e4e4e0;
-    --radius:20px;
+    --ink:#eef5f0; --muted:#9db3a6;
+    --glass:rgba(22,30,26,.55); --glass2:rgba(22,30,26,.35);
+    --stroke:rgba(255,255,255,.14); --shadow:0 10px 34px rgba(0,0,0,.45);
+    --card:#182019; --field:rgba(255,255,255,.07);
   }
-  @media (prefers-color-scheme: dark){
-    :root{ --bg:#101211; --surface:#1a1c1b; --surface2:#242625; --text:#f2f3f2; --muted:#9aa09c; --line:#2e302e; --accent-soft:#143527; }
-  }
-  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body{ margin:0; padding:0; }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0; padding:0}
+body{
+  font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color:var(--ink); min-height:100vh;
+  padding:calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(560px 380px at 88% -60px, rgba(166,226,46,.40), transparent 62%),
+    radial-gradient(520px 420px at -120px 22%, rgba(14,149,148,.34), transparent 62%),
+    radial-gradient(640px 520px at 112% 58%, rgba(255,176,66,.26), transparent 64%),
+    radial-gradient(520px 460px at 8% 96%, rgba(66,133,244,.20), transparent 62%),
+    linear-gradient(168deg, #e9f9ef 0%, #dcf3e6 42%, #e8f4ec 100%);
+  background-attachment:fixed;
+  animation:bgdrift 26s ease-in-out infinite alternate;
+}
+@media (prefers-color-scheme: dark){
   body{
-    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
-    background:var(--bg); color:var(--text);
-    padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 28px);
-    max-width:520px; margin:0 auto;
+    background:
+      radial-gradient(560px 380px at 88% -60px, rgba(166,226,46,.16), transparent 62%),
+      radial-gradient(520px 420px at -120px 22%, rgba(14,149,148,.22), transparent 62%),
+      radial-gradient(640px 520px at 112% 58%, rgba(255,176,66,.12), transparent 64%),
+      radial-gradient(520px 460px at 8% 96%, rgba(66,133,244,.14), transparent 62%),
+      linear-gradient(168deg, #0c1710 0%, #0a120d 55%, #0c1710 100%);
+    background-attachment:fixed;
   }
-  header{ display:flex; align-items:baseline; justify-content:space-between; margin:4px 2px 18px; }
-  h1{ font-size:22px; font-weight:800; letter-spacing:-.02em; margin:0; }
-  #stamp{ font-size:12px; color:var(--muted); text-align:right; }
-  .seg{
-    position:relative; display:grid; grid-template-columns:1fr 1fr;
-    background:var(--surface2); border-radius:999px; padding:4px; margin-bottom:14px;
-  }
-  .seg button{
-    position:relative; z-index:1; border:0; background:transparent; color:var(--muted);
-    font-size:17px; font-weight:700; padding:13px 0; border-radius:999px; cursor:pointer;
-    transition:color .25s ease;
-  }
-  .seg button.on{ color:#fff; }
-  .seg .thumb{
-    position:absolute; top:4px; bottom:4px; left:4px; width:calc(50% - 4px);
-    background:var(--accent); border-radius:999px;
-    transition:transform .32s cubic-bezier(.32,.9,.35,1.2);
-  }
-  .seg.instore .thumb{ transform:translateX(100%); }
-  #scanBtn{
-    width:100%; border:0; cursor:pointer; border-radius:var(--radius);
-    background:var(--accent); color:#fff; padding:22px 16px;
-    display:flex; flex-direction:column; align-items:center; gap:6px;
-    box-shadow:0 10px 24px rgba(10,125,79,.28);
-    transition:transform .15s ease, box-shadow .15s ease;
-  }
-  #scanBtn:active{ transform:scale(.975); box-shadow:0 4px 12px rgba(10,125,79,.25); }
-  #scanBtn .big{ font-size:20px; font-weight:800; letter-spacing:-.01em; }
-  #scanBtn .small{ font-size:13.5px; opacity:.85; font-weight:500; }
-  #scanBtn svg{ width:30px; height:30px; }
-  .row{ display:flex; gap:10px; margin-top:12px; }
-  .field{
-    flex:1; display:flex; align-items:center; gap:8px;
-    background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:0 14px;
-  }
-  .field input{
-    flex:1; border:0; outline:0; background:transparent; color:var(--text);
-    font-size:16.5px; padding:14px 0; min-width:0;
-  }
-  .field input::placeholder{ color:var(--muted); }
-  #micBtn{
-    width:50px; border-radius:14px; border:1px solid var(--line); background:var(--surface);
-    color:var(--accent); cursor:pointer; display:flex; align-items:center; justify-content:center;
-    transition:transform .15s ease, background .2s ease;
-  }
-  #micBtn:active{ transform:scale(.94); }
-  #micBtn.listening{ background:var(--accent); color:#fff; animation:pulse 1.2s ease-in-out infinite; }
-  #micBtn svg{ width:22px; height:22px; }
-  @keyframes pulse{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.07);} }
-  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
-  .chip{
-    border:1px solid var(--line); background:var(--surface); color:var(--text);
-    border-radius:999px; padding:10px 15px; font-size:15px; font-weight:600; cursor:pointer;
-    transition:transform .12s ease, background .2s ease, color .2s ease;
-  }
-  .chip:active{ transform:scale(.95); }
-  .chip.on{ background:var(--text); color:var(--bg); border-color:var(--text); }
-  #nearBtn{
-    width:100%; margin-top:12px; border:1px solid var(--line); background:var(--surface);
-    color:var(--text); border-radius:14px; padding:14px; font-size:16px; font-weight:700; cursor:pointer;
-    transition:transform .12s ease;
-  }
-  #nearBtn:active{ transform:scale(.98); }
-  #status{ min-height:20px; font-size:14px; color:var(--muted); margin:14px 2px 0; }
-  #status .spin{
-    display:inline-block; width:13px; height:13px; vertical-align:-2px; margin-right:7px;
-    border:2px solid var(--line); border-top-color:var(--accent); border-radius:50%;
-    animation:rot .7s linear infinite;
-  }
-  @keyframes rot{ to{ transform:rotate(360deg);} }
-  .confirm{
-    display:none; gap:10px; margin-top:12px;
-  }
-  .confirm.show{ display:flex; animation:rise .3s ease both; }
-  .confirm .field{ padding:0 12px; }
-  .confirm label{ font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; display:block; padding-top:8px; }
-  .confirm input{ padding:2px 0 10px; font-weight:700; }
-  @keyframes rise{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:none;} }
-  #result{ margin-top:18px; display:none; }
-  #result.show{ display:block; }
-  .winner{
-    background:var(--surface); border:1px solid var(--line); border-radius:24px;
-    padding:24px 20px 20px; text-align:center;
-    animation:pop .45s cubic-bezier(.3,1.4,.4,1) both;
-  }
-  @keyframes pop{ from{ opacity:0; transform:scale(.94) translateY(10px);} to{ opacity:1; transform:none;} }
-  .winner .use{ font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
-  .winner .card{ font-size:30px; font-weight:800; letter-spacing:-.02em; margin:6px 0 2px; }
-  .winner .back{ font-size:44px; font-weight:800; color:var(--accent); letter-spacing:-.03em; line-height:1.05; }
-  .winner .pct{ font-size:16px; font-weight:600; color:var(--muted); margin-top:2px; }
-  .winner .why{ font-size:14.5px; color:var(--text); margin-top:12px; line-height:1.45; }
-  .winner .warn{ font-size:13px; color:#b3261e; margin-top:8px; line-height:1.4; }
-  @media (prefers-color-scheme: dark){ .winner .warn{ color:#ff9d94; } }
-  #allToggle{
-    width:100%; background:none; border:0; color:var(--muted); font-size:14.5px; font-weight:600;
-    padding:14px 0 4px; cursor:pointer;
-  }
-  #allList{ display:none; margin-top:6px; }
-  #allList.show{ display:block; animation:rise .3s ease both; }
-  .rank{
-    display:flex; justify-content:space-between; align-items:baseline; gap:10px;
-    background:var(--surface); border:1px solid var(--line); border-radius:14px;
-    padding:12px 14px; margin-top:8px;
-  }
-  .rank .n{ font-size:15.5px; font-weight:700; }
-  .rank .r{ font-size:12.5px; color:var(--muted); margin-top:2px; line-height:1.35; }
-  .rank .v{ font-size:15.5px; font-weight:800; white-space:nowrap; }
-  .rank .v span{ display:block; text-align:right; font-size:12px; font-weight:600; color:var(--muted); }
-  #nearList{ margin-top:14px; display:none; }
-  #nearList.show{ display:block; animation:rise .3s ease both; }
-  .place{
-    display:flex; justify-content:space-between; align-items:center; gap:10px;
-    background:var(--surface); border:1px solid var(--line); border-radius:14px;
-    padding:13px 14px; margin-top:8px; cursor:pointer; text-align:left; width:100%; color:var(--text);
-  }
-  .place .n{ font-size:16px; font-weight:700; }
-  .place .r{ font-size:12.5px; color:var(--muted); margin-top:2px; }
-  .place .v{ font-size:15px; font-weight:800; color:var(--accent); white-space:nowrap; text-align:right; }
-  .place .v span{ display:block; font-size:12px; font-weight:600; color:var(--muted); }
-  details{ margin-top:16px; }
-  summary{ color:var(--muted); font-size:14px; font-weight:600; cursor:pointer; padding:6px 2px; }
-  details textarea{
-    width:100%; margin-top:8px; border:1px solid var(--line); border-radius:14px;
-    background:var(--surface); color:var(--text); font-size:15px; padding:12px; min-height:84px; outline:0;
-  }
-  details button{
-    margin-top:8px; border:0; background:var(--text); color:var(--bg); font-size:15px; font-weight:700;
-    border-radius:999px; padding:11px 20px; cursor:pointer;
-  }
-  footer{ margin-top:26px; font-size:12px; color:var(--muted); line-height:1.5; text-align:center; }
-  @media (prefers-reduced-motion: reduce){
-    *{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
-  }
+}
+@keyframes bgdrift{ from{ background-position:0 0,0 0,0 0,0 0,0 0 } to{ background-position:26px -14px,-18px 22px,14px 10px,-10px -18px,0 0 } }
+.wrap{max-width:560px; margin:0 auto}
+.glass{
+  background:var(--glass); border:1px solid var(--stroke); border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5); backdrop-filter:blur(18px) saturate(1.5);
+}
+header{display:flex; align-items:center; gap:12px; margin:6px 2px 16px}
+.logo{width:46px; height:46px; flex:0 0 auto; filter:drop-shadow(0 6px 14px rgba(10,122,67,.35)); animation:pop .6s var(--spring) both}
+@keyframes pop{ from{ transform:scale(.6); opacity:0 } to{ transform:scale(1); opacity:1 } }
+h1{font-size:30px; line-height:1.05; margin:0; letter-spacing:-.02em; font-weight:800}
+.updated{margin-left:auto; text-align:right; font-size:12px; color:var(--muted); line-height:1.35}
+.updated b{display:block; color:var(--ink); font-size:12.5px}
+.seg{position:relative; display:flex; padding:5px; border-radius:999px; margin-bottom:14px}
+.seg button{
+  flex:1; position:relative; z-index:1; border:0; background:transparent; color:var(--muted);
+  font:inherit; font-weight:700; font-size:17px; padding:12px 0; border-radius:999px; cursor:pointer;
+  transition:color .25s var(--ease), transform .15s var(--ease);
+}
+.seg button:active{transform:scale(.97)}
+.seg button.on{color:#fff}
+.seg .thumb{
+  position:absolute; top:5px; bottom:5px; left:5px; width:calc(50% - 5px); border-radius:999px;
+  background:linear-gradient(135deg, var(--green2), var(--green) 55%, var(--teal));
+  box-shadow:0 8px 20px rgba(10,122,67,.38), inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .38s var(--spring);
+}
+.seg.store .thumb{transform:translateX(100%)}
+.scanbtn{
+  width:100%; border:0; cursor:pointer; color:#fff; text-align:center;
+  padding:26px 18px 24px; border-radius:26px; position:relative; overflow:hidden;
+  background:linear-gradient(140deg, #17c964 0%, var(--green) 52%, #0b6e63 100%);
+  box-shadow:0 16px 36px rgba(10,122,67,.38), inset 0 1px 0 rgba(255,255,255,.4);
+  transition:transform .18s var(--spring), box-shadow .25s var(--ease);
+  animation:rise .55s var(--spring) both .05s;
+}
+.scanbtn:active{transform:scale(.975)}
+.scanbtn::after{
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,.28) 48%, transparent 62%);
+  transform:translateX(-120%); animation:shine 4.5s var(--ease) infinite;
+}
+@keyframes shine{ 0%,55%{ transform:translateX(-120%) } 85%,100%{ transform:translateX(120%) } }
+@keyframes rise{ from{ transform:translateY(14px); opacity:0 } to{ transform:translateY(0); opacity:1 } }
+.scanbtn .ic{width:40px; height:40px; margin:0 auto 8px; display:block}
+.scanbtn .big{font-size:23px; font-weight:800; letter-spacing:-.01em}
+.scanbtn .small{font-size:14.5px; opacity:.88; margin-top:3px}
+.librow{display:flex; justify-content:center; margin:10px 0 4px; animation:rise .55s var(--spring) both .12s}
+.libbtn{
+  border:1px solid var(--stroke); background:var(--glass2); color:var(--ink);
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+  font:inherit; font-size:14.5px; font-weight:600; padding:9px 18px; border-radius:999px; cursor:pointer;
+  transition:transform .15s var(--ease);
+}
+.libbtn:active{transform:scale(.95)}
+.status{font-size:14.5px; color:var(--muted); min-height:20px; margin:10px 2px 2px; text-align:center}
+.status.err{color:#c22f2f; font-weight:600}
+@media (prefers-color-scheme: dark){ .status.err{color:#ff8484} }
+.panel{padding:16px; margin-top:12px; animation:rise .45s var(--spring) both}
+.panel h2{font-size:15px; margin:0 0 10px; color:var(--muted); font-weight:700; letter-spacing:.02em; text-transform:uppercase}
+label{display:block; font-size:13px; font-weight:600; color:var(--muted); margin:12px 0 5px}
+.row{display:flex; gap:10px}
+.row .grow{flex:1}
+input[type=text], input[type=number], select, textarea{
+  width:100%; font:inherit; font-size:17px; color:var(--ink);
+  background:var(--field); border:1px solid var(--stroke); border-radius:14px; padding:12px 13px;
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+}
+textarea{min-height:84px; resize:vertical}
+input:focus, select:focus, textarea:focus{outline:2px solid var(--green2); outline-offset:1px}
+.mic{
+  flex:0 0 auto; width:52px; border-radius:14px; border:1px solid var(--stroke); cursor:pointer;
+  background:var(--field); display:flex; align-items:center; justify-content:center;
+  transition:transform .15s var(--ease);
+}
+.mic:active{transform:scale(.93)}
+.mic svg{width:24px; height:24px; fill:var(--green)}
+.mic.live{background:#e5484d; border-color:#e5484d; animation:pulse 1.1s ease-in-out infinite}
+.mic.live svg{fill:#fff}
+@keyframes pulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(229,72,77,.45) } 50%{ box-shadow:0 0 0 10px rgba(229,72,77,0) } }
+.go{
+  width:100%; margin-top:16px; border:0; cursor:pointer; color:#fff; font:inherit; font-weight:800; font-size:18px;
+  padding:15px; border-radius:16px;
+  background:linear-gradient(135deg, var(--green2), var(--green) 60%, var(--teal));
+  box-shadow:0 10px 24px rgba(10,122,67,.32), inset 0 1px 0 rgba(255,255,255,.35);
+  transition:transform .16s var(--spring);
+}
+.go:active{transform:scale(.97)}
+details{margin-top:14px}
+summary{cursor:pointer; font-weight:700; font-size:15.5px; padding:8px 2px; list-style:none; color:var(--ink)}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸ "; color:var(--green)}
+details[open ] summary::before{content:"▾ "}
+.nearbar{display:flex; gap:10px; margin-top:12px; animation:rise .55s var(--spring) both .18s}
+.nearbar select{flex:0 0 42%; font-size:15.5px; font-weight:600}
+.nearbtn{
+  flex:1; border:1px solid var(--stroke); cursor:pointer; font:inherit; font-weight:800; font-size:16.5px;
+  color:var(--ink); padding:14px 10px; border-radius:18px;
+  background:var(--glass); box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(18px) saturate(1.5); backdrop-filter:blur(18px) saturate(1.5);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  transition:transform .16s var(--spring);
+}
+.nearbtn:active{transform:scale(.97)}
+.nearbtn svg{width:20px; height:20px; fill:#e5484d}
+.nearlist{margin-top:12px; display:flex; flex-direction:column; gap:9px}
+.nearitem{
+  display:flex; align-items:center; gap:12px; width:100%; text-align:left; cursor:pointer;
+  padding:13px 15px; border-radius:18px; font:inherit; color:var(--ink);
+  background:var(--glass); border:1px solid var(--stroke); box-shadow:var(--shadow);
+  -webkit-backdrop-filter:blur(16px) saturate(1.5); backdrop-filter:blur(16px) saturate(1.5);
+  animation:fadeup .5s var(--spring) both; transition:transform .15s var(--ease);
+}
+.nearitem:active{transform:scale(.98)}
+@keyframes fadeup{ from{ transform:translateY(10px); opacity:0 } to{ transform:translateY(0); opacity:1 } }
+.nearitem .nm{flex:1; min-width:0}
+.nearitem .nm b{display:block; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.nearitem .nm span{font-size:13px; color:var(--muted)}
+.nearitem .deal{text-align:right; flex:0 0 auto}
+.nearitem .deal b{display:block; font-size:16.5px}
+.nearitem .deal span{font-size:12.5px; color:var(--muted)}
+.dot{width:11px; height:11px; border-radius:50%; flex:0 0 auto; box-shadow:0 0 0 4px rgba(255,255,255,.35)}
+.shimmer{
+  height:58px; border-radius:18px; border:1px solid var(--stroke);
+  background:linear-gradient(100deg, var(--glass2) 40%, rgba(255,255,255,.55) 50%, var(--glass2) 60%);
+  background-size:200% 100%; animation:shim 1.2s linear infinite;
+}
+@keyframes shim{ from{ background-position:180% 0 } to{ background-position:-20% 0 } }
+.winner{
+  margin-top:14px; border-radius:26px; padding:22px 19px; color:#fff; position:relative; overflow:hidden;
+  animation:winin .55s var(--spring) both;
+  box-shadow:0 18px 40px rgba(9,60,35,.30), inset 0 1px 0 rgba(255,255,255,.35);
+}
+@keyframes winin{ from{ transform:translateY(16px) scale(.96); opacity:0 } to{ transform:translateY(0) scale(1); opacity:1 } }
+.winner .use{font-size:13.5px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; opacity:.85}
+.winner .cardname{font-size:27px; font-weight:800; letter-spacing:-.015em; margin:3px 0 2px; line-height:1.12}
+.winner .amt{font-size:19px; font-weight:700}
+.winner .why{font-size:15px; opacity:.92; margin-top:7px; line-height:1.45}
+.winner .warn{
+  margin-top:12px; background:rgba(0,0,0,.20); border:1px solid rgba(255,255,255,.25);
+  padding:10px 12px; border-radius:13px; font-size:14px; line-height:1.45;
+}
+.allcards{margin-top:12px; padding:8px 16px 12px}
+.allcards .r{
+  display:flex; align-items:baseline; gap:10px; padding:10px 0; border-bottom:1px solid var(--stroke);
+  animation:fadeup .5s var(--spring) both;
+}
+.allcards .r:last-child{border-bottom:0}
+.allcards .r .dot{transform:translateY(-1px)}
+.allcards .r b{font-size:15.5px}
+.allcards .r .d{flex:1; font-size:13px; color:var(--muted); text-align:right}
+.allcards .r .v{font-weight:800; font-size:15.5px; min-width:64px; text-align:right}
+.toggleall{
+  width:100%; margin-top:12px; background:none; border:0; font:inherit; font-weight:700; font-size:15px;
+  color:var(--green); cursor:pointer; padding:8px;
+}
+@media (prefers-color-scheme: dark){ .toggleall{color:var(--green2)} }
+.foot{margin-top:22px; text-align:center; font-size:13px; color:var(--muted); line-height:1.55; padding:0 8px}
+[hidden]{display:none !important}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
+}
 </style>
 </head>
 <body>
-<header>
-  <h1>Which card?</h1>
-  <div id="stamp">offers<br>loading…</div>
-</header>
+<div class="wrap">
+  <header>
+    <svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0a7a43"/><g transform="rotate(-8 256 256)"><rect x="76" y="166" width="360" height="232" rx="30" fill="#ffffff"/><rect x="76" y="226" width="360" height="46" fill="#0a7a43"/><circle cx="368" cy="330" r="26" fill="#f2b705"/><path d="M118 330h150" stroke="#0a7a43" stroke-width="22" stroke-linecap="round"/></g></svg>
+    <h1>Which card?</h1>
+    <div class="updated">offers<b id="updated">Dec 9, 2026</b></div>
+  </header>
 
-<div class="seg" id="seg">
-  <div class="thumb"></div>
-  <button id="segOnline" class="on" type="button">Online</button>
-  <button id="segStore" type="button">In store</button>
-</div>
-
-<button id="scanBtn" type="button">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M3 12h18"/></svg>
-  <span class="big">Scan a receipt or cart</span>
-  <span class="small">Take a photo or pick a screenshot</span>
-</button>
-<input type="file" id="fileInput" accept="image/*" hidden>
-
-<div class="row">
-  <div class="field">
-    <input id="placeInput" type="text" placeholder="Or type a place… e.g. Bondi Sushi" autocomplete="off">
+  <div class="seg glass" id="seg" role="tablist" aria-label="Where are you paying">
+    <div class="thumb"></div>
+    <button id="segOnline" class="on" type="button">Online</button>
+    <button id="segStore" type="button">In store</button>
   </div>
-  <button id="micBtn" type="button" aria-label="Say a place">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
+
+  <button class="scanbtn" id="scanBtn" type="button">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16M3 12h18"/></svg>
+    <div class="big">Scan a receipt or cart</div>
+    <div class="small">Opens your camera, just like Notes</div>
   </button>
-</div>
-
-<div class="confirm" id="confirmRow">
-  <div class="field" style="flex:1.4"><div style="flex:1"><label>Place</label><input id="cMerchant" type="text"></div></div>
-  <div class="field" style="flex:1"><div style="flex:1"><label>Total</label><input id="cAmount" type="text" inputmode="decimal" placeholder="$0.00"></div></div>
-</div>
-
-<div class="chips" id="chips">
-  <button class="chip" data-cat="dining" type="button">Dining</button>
-  <button class="chip" data-cat="grocery" type="button">Groceries</button>
-  <button class="chip" data-cat="drugstore" type="button">Drugstore</button>
-  <button class="chip" data-cat="entertainment" type="button">Entertainment</button>
-  <button class="chip" data-cat="shopping" type="button">Shopping</button>
-  <button class="chip" data-cat="other" type="button">Everything else</button>
-</div>
-
-<button id="nearBtn" type="button">Best deals near me</button>
-
-<div id="status"></div>
-<div id="nearList"></div>
-
-<div id="result">
-  <div class="winner">
-    <div class="use">Use</div>
-    <div class="card" id="wCard"></div>
-    <div class="back" id="wBack"></div>
-    <div class="pct" id="wPct"></div>
-    <div class="why" id="wWhy"></div>
-    <div class="warn" id="wWarn"></div>
+  <input type="file" id="camInput" accept="image/*" capture="environment" hidden>
+  <div class="librow">
+    <button class="libbtn" id="libBtn" type="button">Choose from library</button>
   </div>
-  <button id="allToggle" type="button">See all 5 cards</button>
-  <div id="allList"></div>
+  <input type="file" id="libInput" accept="image/*" hidden>
+  <div class="status" id="scanStatus"></div>
+
+  <div class="panel glass" id="confirmPanel" hidden>
+    <h2>Check what I read</h2>
+    <label for="fPlace">Place or store</label>
+    <input type="text" id="fPlace" autocomplete="off" placeholder="e.g. Bondi Sushi">
+    <div class="row">
+      <div class="grow">
+        <label for="fAmount">Total ($)</label>
+        <input type="number" id="fAmount" inputmode="decimal" min="0" step="0.01" placeholder="0.00">
+      </div>
+      <div class="grow">
+        <label for="fCat">Category</label>
+        <select id="fCat">
+          <option value="auto">Auto</option>
+          <option value="dining">Dining</option>
+          <option value="grocery">Groceries</option>
+          <option value="drugstore">Drugstore</option>
+          <option value="entertainment">Entertainment</option>
+          <option value="shopping">Shopping</option>
+          <option value="other">Everything else</option>
+        </select>
+      </div>
+    </div>
+    <button class="go" id="confirmGo" type="button">Which card?</button>
+  </div>
+
+  <div class="panel glass" id="typePanel">
+    <label for="place" style="margin-top:0">Or type or say a place</label>
+    <div class="row">
+      <div class="grow"><input type="text" id="place" autocomplete="off" placeholder="e.g. Bondi Sushi, lululemon, CVS"></div>
+      <button class="mic" id="micBtn" type="button" aria-label="Say a place">
+        <svg viewBox="0 0 24 24"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 1 0-7 0v5A3.5 3.5 0 0 0 12 15zm6.9-3.6a6.9 6.9 0 0 1-13.8 0H3.4a8.6 8.6 0 0 0 7.85 7.24V21h-2.5v1.5h6.5V21h-2.5v-2.52A8.6 8.6 0 0 0 20.6 11.4h-1.7z"/></svg>
+      </button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div class="grow">
+        <label for="amount" style="margin-top:0">Total ($) if you know it</label>
+        <input type="number" id="amount" inputmode="decimal" min="0" step="0.01" placeholder="Optional">
+      </div>
+      <div class="grow">
+        <label for="tCat" style="margin-top:0">Category</label>
+        <select id="tCat">
+          <option value="auto">Auto</option>
+          <option value="dining">Dining</option>
+          <option value="grocery">Groceries</option>
+          <option value="drugstore">Drugstore</option>
+          <option value="entertainment">Entertainment</option>
+          <option value="shopping">Shopping</option>
+          <option value="other">Everything else</option>
+        </select>
+      </div>
+    </div>
+    <button class="go" id="typeGo" type="button">Which card?</button>
+    <details id="pasteBox">
+      <summary>Paste a cart instead</summary>
+      <label for="pasteText">Paste the cart or checkout text</label>
+      <textarea id="pasteText" placeholder="Paste the cart or checkout text here..."></textarea>
+      <button class="go" id="pasteGo" type="button">Check it</button>
+    </details>
+  </div>
+
+  <div class="nearbar">
+    <select id="nearKind" aria-label="What kind of place">
+      <option value="any">Near me: anything</option>
+      <option value="food">Near me: food &amp; drink</option>
+      <option value="grocery">Near me: groceries</option>
+      <option value="pharmacy">Near me: pharmacy</option>
+      <option value="stores">Near me: stores</option>
+    </select>
+    <button class="nearbtn" id="nearBtn" type="button">
+      <svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+      Best deals near me
+    </button>
+  </div>
+  <div class="status" id="nearStatus"></div>
+  <div class="nearlist" id="nearList"></div>
+
+  <div id="result"></div>
+
+  <div class="foot">
+    Rates and offers as of <span id="footDate">Dec 9, 2026</span>.<br>
+    Expired offers drop out on their own. New offers get added as they come in.
+  </div>
 </div>
-
-<details>
-  <summary>Paste a cart instead</summary>
-  <textarea id="pasteBox" placeholder="Paste the cart or checkout text here…"></textarea>
-  <button id="pasteBtn" type="button">Check it</button>
-</details>
-
-<footer id="foot">Rates and offers as of Dec 9, 2026.<br>Expired offers drop out on their own. New offers get added as they come in.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-const $ = s => document.querySelector(s);
-const EMBED = {
-  "updated": "2026-12-09",
-  "chaseOffers": [
-    {"merchant":"lululemon","kind":"percent","rate":10,"maxBack":25,"expires":"2026-12-16","label":"10% back at lululemon (up to $25)"},
-    {"merchant":"Vineyard Vines","kind":"percent","rate":10,"maxBack":25,"expires":"2026-12-31","label":"10% back at Vineyard Vines (up to $25)"},
-    {"merchant":"Fanatics","kind":"fixed","amount":15,"minSpend":150,"expires":"2026-12-31","label":"$15 back at Fanatics on $150+"},
-    {"merchant":"YouTube","aliases":["youtube premium","channel memberships"],"kind":"percent","rate":100,"expires":"2026-12-20","label":"100% back on YouTube Channel Memberships"}
-  ],
-  "capitalOneOnline": [
-    {"merchant":"adidas","rate":15,"note":"Sambas, Gazelles, Spezials and EVO SL are 5%."},
-    {"merchant":"lululemon","rate":15},
-    {"merchant":"Nike","rate":5},
-    {"merchant":"Alo Yoga","rate":7},
-    {"merchant":"J.Crew","aliases":["jcrew","j crew"],"rate":6},
-    {"merchant":"Bonobos","rate":3},
-    {"merchant":"Banana Republic","rate":11},
-    {"merchant":"Gap","rate":9},
-    {"merchant":"Old Navy","rate":15},
-    {"merchant":"Levi's","rate":11},
-    {"merchant":"Columbia","rate":19},
-    {"merchant":"Skechers","rate":23},
-    {"merchant":"CVS","rate":16},
-    {"merchant":"Walgreens","rate":14},
-    {"merchant":"Sephora","rate":7},
-    {"merchant":"Ulta Beauty","aliases":["ulta"],"rate":7},
-    {"merchant":"Uniqlo","rate":6},
-    {"merchant":"Home Depot","rate":5},
-    {"merchant":"Lowe's","aliases":["lowes"],"rate":3},
-    {"merchant":"Chewy","rate":5},
-    {"merchant":"PetSmart","aliases":["petsmart"],"rate":10},
-    {"merchant":"Bloomingdale's","aliases":["bloomingdales"],"rate":8},
-    {"merchant":"Saks Fifth Avenue","aliases":["saks"],"rate":5},
-    {"merchant":"Foot Locker","rate":4},
-    {"merchant":"New Balance","rate":12},
-    {"merchant":"HOKA","rate":8},
-    {"merchant":"Vans","rate":12},
-    {"merchant":"PUMA","rate":18},
-    {"merchant":"American Eagle","rate":7},
-    {"merchant":"Hollister","rate":4},
-    {"merchant":"Walmart","rate":7},
-    {"merchant":"Apple","rate":2},
-    {"merchant":"Fanatics","rate":5},
-    {"merchant":"REI","rate":5},
-    {"merchant":"Sunglass Hut","rate":23,"note":"Electronics and Meta glasses are 3%."},
-    {"merchant":"Ray-Ban","aliases":["rayban","ray ban"],"rate":13,"note":"Electronics and Meta products are 3%."},
-    {"merchant":"Target","rate":2,"note":"Only some categories count (apparel, home, beauty, a few more)."},
-    {"merchant":"Macy's","aliases":["macys"],"rate":6,"note":"Men's suiting is 15%."},
-    {"merchant":"eBay","aliases":["ebay"],"rate":14,"note":"Up to 14%, varies by category."}
-  ],
-  "capitalOneInStore": [
-    {"merchant":"Panera Bread","aliases":["panera"],"rate":6},
-    {"merchant":"REI","rate":5},
-    {"merchant":"Nordstrom","fixed":50,"note":"Up to $50 back. Has to be added to your card first."},
-    {"merchant":"Nordstrom Rack","fixed":25,"note":"Up to $25 back. Has to be added to your card first."},
-    {"merchant":"Carhartt","rate":15},
-    {"merchant":"Michael Kors","rate":18},
-    {"merchant":"PUMA","rate":18},
-    {"merchant":"Best Buy","rate":6},
-    {"merchant":"Petco","rate":12},
-    {"merchant":"L.L.Bean","aliases":["llbean","ll bean"],"rate":10},
-    {"merchant":"Bojangles","rate":20},
-    {"merchant":"Cicis Pizza","aliases":["cicis"],"rate":15},
-    {"merchant":"Auntie Anne's","aliases":["auntie annes"],"rate":10},
-    {"merchant":"Cinnabon","rate":10}
-  ],
-  "discoverQuarters": [
-    {"start":"2027-01-01","end":"2027-03-31","rate":5,"cap":1500,"categories":["grocery","home improvement","department"]}
-  ],
-  "merchantCategories": [
-    {"merchant":"Chipotle","category":"dining"},{"merchant":"Bondi Sushi","aliases":["bondi"],"category":"dining"},
-    {"merchant":"Sweetgreen","category":"dining"},{"merchant":"Shake Shack","category":"dining"},
-    {"merchant":"Starbucks","category":"dining"},{"merchant":"Dunkin","aliases":["dunkin donuts"],"category":"dining"},
-    {"merchant":"McDonald's","aliases":["mcdonalds"],"category":"dining"},{"merchant":"Chick-fil-A","aliases":["chickfila","chick fil a"],"category":"dining"},
-    {"merchant":"Panera Bread","aliases":["panera"],"category":"dining"},
-    {"merchant":"Trader Joe's","aliases":["trader joes"],"category":"grocery"},
-    {"merchant":"Whole Foods","category":"grocery"},{"merchant":"Stop & Shop","aliases":["stop and shop"],"category":"grocery"},
-    {"merchant":"Key Food","category":"grocery"},{"merchant":"Wegmans","category":"grocery"},
-    {"merchant":"Kroger","category":"grocery"},{"merchant":"Publix","category":"grocery"},
-    {"merchant":"Safeway","category":"grocery"},{"merchant":"Aldi","category":"grocery"},{"merchant":"Lidl","category":"grocery"},
-    {"merchant":"CVS","category":"drugstore"},{"merchant":"Walgreens","category":"drugstore"},
-    {"merchant":"Rite Aid","category":"drugstore"},{"merchant":"Duane Reade","category":"drugstore"},
-    {"merchant":"Amazon","category":"shopping"},{"merchant":"Target","category":"shopping"},{"merchant":"Walmart","category":"shopping"},
-    {"merchant":"Home Depot","category":"home improvement"},{"merchant":"Lowe's","aliases":["lowes"],"category":"home improvement"},
-    {"merchant":"Macy's","aliases":["macys"],"category":"department"},{"merchant":"Nordstrom","category":"department"},
-    {"merchant":"Nordstrom Rack","category":"department"},{"merchant":"Bloomingdale's","aliases":["bloomingdales"],"category":"department"},
-    {"merchant":"Saks Fifth Avenue","aliases":["saks"],"category":"department"},{"merchant":"JCPenney","aliases":["jc penney","jcpenney"],"category":"department"},
-    {"merchant":"Kohl's","aliases":["kohls"],"category":"department"},
-    {"merchant":"YouTube","aliases":["youtube premium"],"category":"streaming"},{"merchant":"Netflix","category":"streaming"},
-    {"merchant":"Spotify","category":"streaming"},{"merchant":"Hulu","category":"streaming"},
-    {"merchant":"AMC","aliases":["amc theatres"],"category":"entertainment"},{"merchant":"Regal","category":"entertainment"},
-    {"merchant":"Ticketmaster","category":"entertainment"}
-  ]
-};
-let DATA = EMBED;
-let online = true, catOverride = null;
+"use strict";
+/* ============ fallback data (same as offers.json) ============ */
+const FALLBACK = {"updated":"2026-12-09","chaseOffers":[{"merchant":"lululemon","aliases":["lululemon"],"kind":"pct","rate":10,"cap":25,"expires":"2026-12-16","minSpend":0},{"merchant":"Vineyard Vines","aliases":["vineyard vines"],"kind":"pct","rate":10,"cap":25,"expires":"2026-12-31","minSpend":0},{"merchant":"Fanatics","aliases":["fanatics"],"kind":"fixed","amount":15,"minSpend":150,"expires":"2026-12-31"},{"merchant":"YouTube Channel Memberships","aliases":["youtube"],"kind":"pct","rate":100,"cap":null,"expires":"2026-12-20","minSpend":0}],"capitalOneOnline":[{"merchant":"lululemon","rate":15},{"merchant":"adidas","rate":15,"note":"Up to 15%. Sambas, Gazelles and Spezials 15%, EVO SL 5%."},{"merchant":"Skechers","rate":23},{"merchant":"Columbia","rate":19},{"merchant":"CVS","rate":16},{"merchant":"Walgreens","rate":14},{"merchant":"Banana Republic","rate":11},{"merchant":"Bloomingdale's","rate":8},{"merchant":"Alo Yoga","rate":7},{"merchant":"J.Crew","rate":6},{"merchant":"Nike","rate":5},{"merchant":"Bonobos","rate":3},{"merchant":"Kohl's","rate":10},{"merchant":"Macy's","rate":8},{"merchant":"Hotels.com","rate":8},{"merchant":"Expedia","rate":4},{"merchant":"Lowe's","rate":7},{"merchant":"Sam's Club","rate":4},{"merchant":"Petco","rate":6},{"merchant":"PetSmart","rate":6},{"merchant":"Ulta Beauty","rate":6},{"merchant":"Groupon","rate":10},{"merchant":"StubHub","rate":4},{"merchant":"Old Navy","rate":6},{"merchant":"Gap","rate":6},{"merchant":"Athleta","rate":6},{"merchant":"Banana Republic Factory","rate":11},{"merchant":"Under Armour","rate":8},{"merchant":"ASOS","rate":8},{"merchant":"eBay","rate":4},{"merchant":"Etsy","rate":3},{"merchant":"Chewy","rate":5},{"merchant":"Bed Bath & Beyond","rate":4},{"merchant":"Overstock","rate":4},{"merchant":"Wayfair","rate":3},{"merchant":"Viator","rate":6},{"merchant":"VRBO","rate":3},{"merchant":"Priceline","rate":4},{"merchant":"IHG Hotels","rate":6}],"capitalOneInStore":[{"merchant":"Panera Bread","aliases":["panera"],"rate":6},{"merchant":"REI","aliases":["rei"],"rate":5},{"merchant":"Nordstrom","aliases":["nordstrom"],"fixed":50,"note":"Up to $50 back. Has to be activated in the app first."},{"merchant":"Nordstrom Rack","aliases":["nordstrom rack"],"fixed":25,"note":"Up to $25 back. Has to be activated in the app first."},{"merchant":"Carhartt","aliases":["carhartt"],"rate":15},{"merchant":"Michael Kors","aliases":["michael kors"],"rate":18},{"merchant":"PUMA","aliases":["puma"],"rate":18},{"merchant":"Best Buy","aliases":["best buy"],"rate":6},{"merchant":"Petco","aliases":["petco"],"rate":12},{"merchant":"L.L.Bean","aliases":["l.l.bean","llbean","l l bean"],"rate":10},{"merchant":"Bojangles","aliases":["bojangles"],"rate":20},{"merchant":"Cicis Pizza","aliases":["cicis","cici's"],"rate":15},{"merchant":"Auntie Anne's","aliases":["auntie anne"],"rate":10},{"merchant":"Cinnabon","aliases":["cinnabon"],"rate":10}],"discoverQuarters":[{"id":"2026Q4","from":"2026-10-01","to":"2026-12-31","categories":["dining","entertainment"],"cap":1500,"status":"maxed","note":"Q4 5% categories were already maxed out, so Discover pays 1% until Jan 1."},{"id":"2027Q1","from":"2027-01-01","to":"2027-03-31","categories":["grocery","shopping"],"cap":1500,"status":"needs_activation","note":"Q1 2027: 5% at grocery stores, home improvement and department stores. Activate it before you shop in January, it is not retroactive."}],"merchantCategories":{"chipotle":"dining","bondi sushi":"dining","sweetgreen":"dining","starbucks":"dining","dunkin":"dining","mcdonald":"dining","shake shack":"dining","panera":"dining","cava":"dining","whole foods":"grocery","trader joe":"grocery","key food":"grocery","gristedes":"grocery","fairway":"grocery","wegmans":"grocery","cvs":"drugstore","walgreens":"drugstore","duane reade":"drugstore","rite aid":"drugstore","amc":"entertainment","regal":"entertainment","ticketmaster":"entertainment","stubhub":"entertainment","lululemon":"shopping","nike":"shopping","adidas":"shopping","target":"shopping","walmart":"shopping","best buy":"shopping","macy":"shopping","nordstrom":"shopping","amazon":"shopping"}};
+let DATA = FALLBACK;
 
-function todayLocal(){ const d=new Date(), p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
-function norm(s){ return (s||'').toLowerCase().replace(/[^a-z0-9&' ]/g,' ').replace(/\s+/g,' ').trim(); }
-function matchIn(list, name){
-  const n = norm(name); if(!n || !list) return null;
-  return list.find(e => { const m = norm(e.merchant); return (m && (n.includes(m) || m.includes(n))) || (e.aliases||[]).some(a => n.includes(norm(a))); }) || null;
+/* ============ cards ============ */
+const CARDS = [
+  { id:"robinhood", name:"Robinhood Gold", color:"#00c805", grad:"linear-gradient(135deg,#12d14f,#00a803 60%,#0a7a43)",
+    rate:()=>({pct:2.1, why:"about 2.1% back the way you redeem points"}) },
+  { id:"freedom", name:"Freedom Unlimited", color:"#2f6df6", grad:"linear-gradient(135deg,#5b8cff,#2f6df6 55%,#173ea8)",
+    rate:(ctx)=>{
+      if(ctx.category==="dining"||ctx.category==="drugstore") return {pct:3, why:"3% "+(ctx.category==="dining"?"dining":"drugstores")};
+      return {pct:1.5, why:"1.5% back"};
+    },
+    offer:(ctx)=>{
+      const o = DATA.chaseOffers.find(o=>matchName(ctx,o));
+      if(!o) return null;
+      if(today() > o.expires) return null;
+      if(ctx.amount>0 && o.minSpend && ctx.amount < o.minSpend) return null;
+      let val, label;
+      if(o.kind==="pct"){ val = ctx.amount>0 ? Math.min(ctx.amount*o.rate/100, o.cap==null?Infinity:o.cap) : null; label = o.rate+"% back at "+o.merchant+" (Chase Offer, ends "+fmtDate(o.expires)+")"; }
+      else { val = o.amount; label = "$"+o.amount+" back at "+o.merchant+" (Chase Offer, ends "+fmtDate(o.expires)+")"; }
+      return { value:val, label };
+    } },
+  { id:"savor", name:"Savor", color:"#e8590c", grad:"linear-gradient(135deg,#ff922b,#e8590c 55%,#b03a2e)",
+    rate:(ctx)=>{
+      if(["dining","entertainment","grocery"].includes(ctx.category)) return {pct:3, why:"3% "+ctx.category};
+      return {pct:1, why:"1% back"};
+    },
+    portal:(ctx)=>{
+      if(ctx.channel!=="online") return null;
+      const p = DATA.capitalOneOnline.find(p=>matchName(ctx,p));
+      if(!p) return null;
+      return { pct:p.rate, why:p.rate+"% through Capital One Offers online", warn:"Click through Capital One Offers first and pay with Savor. A promo code from somewhere else can kill the offer."+(p.note?" "+p.note:"") };
+    },
+    inStoreOffer:(ctx)=>{
+      if(ctx.channel!=="store") return null;
+      const o = DATA.capitalOneInStore.find(o=>matchName(ctx,o));
+      if(!o) return null;
+      if(o.fixed) return { value:o.fixed, label:"Up to $"+o.fixed+" back at "+o.merchant+" (Capital One Offer)", warn:o.note||null };
+      return { pct:o.rate, label:o.rate+"% back at "+o.merchant+" (Capital One Offer)" };
+    } },
+  { id:"prime", name:"Prime Visa", color:"#ff9900", grad:"linear-gradient(135deg,#37475a,#232f3e 60%,#131921)",
+    rate:(ctx)=>{
+      if(/amazon|whole foods/i.test(ctx.place)) return {pct:5, why:"5% at Amazon / Whole Foods"};
+      return {pct:1, why:"1% back"};
+    } },
+  { id:"discover", name:"Discover it", color:"#f48120", grad:"linear-gradient(135deg,#ffa94d,#f48120 55%,#d9480f)",
+    rate:(ctx)=>{
+      const q = activeQuarter();
+      if(q && q.categories.includes(ctx.category)){
+        if(q.status==="maxed") return {pct:1, why:"1% (this quarter's 5% is maxed out)", warn:q.note};
+        const w = q.status==="needs_activation" ? q.note : null;
+        return {pct:5, why:"5% this quarter ("+ctx.category+")", warn:w};
+      }
+      return {pct:1, why:"1% back"};
+    } }
+];
+
+/* ============ helpers ============ */
+const $ = id=>document.getElementById(id);
+function today(){ return new Date().toISOString().slice(0,10); }
+function fmtDate(iso){ const d=new Date(iso+"T12:00:00"); return d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}); }
+function norm(s){ return (s||"").toLowerCase().replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim(); }
+function matchName(ctx, entry){
+  const p = norm(ctx.place); if(!p) return false;
+  const names = [entry.merchant].concat(entry.aliases||[]).map(norm);
+  return names.some(n=> n && (p.includes(n) || n.includes(p)));
 }
-function fmtDate(iso){ const d=new Date(iso+'T12:00:00'); return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
-function money(v){ return '$'+v.toFixed(2); }
-function catLabel(c){ return {dining:'dining',grocery:'groceries',drugstore:'drugstores',entertainment:'entertainment',streaming:'streaming',gas:'gas',shopping:'shopping','home improvement':'home improvement',department:'department stores',other:'everything else'}[c]||c; }
-
-function resolveCategory(merchant){
-  if(catOverride) return catOverride;
-  const hit = matchIn(DATA.merchantCategories, merchant);
-  if(hit) return hit.category;
-  const n = norm(merchant);
-  if(/sushi|pizza|burger|taco|restaurant|grill|kitchen|cafe|coffee|bakery|deli|bbq|ramen|thai|diner|steak|seafood|cantina|bistro|eatery/.test(n)) return 'dining';
-  if(/market|grocery|foods|supermarket/.test(n)) return 'grocery';
-  if(/pharmacy/.test(n)) return 'drugstore';
-  if(/cinema|theater|theatre|stadium|tickets/.test(n)) return 'entertainment';
-  return 'shopping';
+function activeQuarter(){
+  const t = today();
+  return DATA.discoverQuarters.find(q=> t>=q.from && t<=q.to ) || null;
 }
-
-function calcAll(A, C, M, O){
-  const out = [], today = todayLocal(), nM = norm(M);
-  out.push({card:'Robinhood Gold', dollars:A*0.021, pct:2.1, reason:'2.1% back the way you redeem it (3% headline)'});
-  // Freedom Unlimited
-  let fRate = (C==='dining'||C==='drugstore') ? 3 : 1.5;
-  let fD = A*fRate/100, fR = fRate===3 ? '3% on '+catLabel(C) : '1.5% base', fW = '';
-  const co = matchIn((DATA.chaseOffers||[]).filter(o => o.expires >= today), M);
-  if(co){
-    let extra = 0;
-    if(co.kind==='percent') extra = Math.min(A*co.rate/100, co.maxBack||Infinity);
-    else if(A >= (co.minSpend||0)) extra = co.amount;
-    if(extra > 0){ fD += extra; fR += ' + Chase Offer: '+co.label; fW = 'That Chase Offer ends '+fmtDate(co.expires)+'. It has to be added to the card in the Chase app first.'; }
+function guessCategory(place){
+  const p = norm(place);
+  for(const key of Object.keys(DATA.merchantCategories)){
+    if(p.includes(norm(key))) return DATA.merchantCategories[key];
   }
-  out.push({card:'Freedom Unlimited', dollars:fD, pct:fD/A*100, reason:fR, warn:fW});
-  // Savor
-  let sRate = ['dining','grocery','entertainment','streaming'].includes(C) ? 3 : 1;
-  let sD = A*sRate/100, sR = sRate===3 ? '3% on '+catLabel(C) : '1% base', sW = '';
-  const po = matchIn(O ? DATA.capitalOneOnline : DATA.capitalOneInStore, M);
-  if(po){
-    if(po.fixed){
-      sD += po.fixed; sR += ' + up to '+money(po.fixed)+' back Capital One Offer';
-      sW = (po.note||'Has to be added to your card first.');
-    } else {
-      sD += A*po.rate/100; sR += ' + '+po.rate+'% Capital One Offer';
-      sW = O ? 'Click through Capital One Offers first, then pay with Savor. A promo code from anywhere else can kill the offer.' : 'Capital One in-store offers may need to be added to your card first.';
-      if(po.note) sW += ' '+po.note;
-    }
+  if(/sushi|pizza|burger|taco|restaurant|grill|kitchen|diner|cafe|coffee|bakery|ramen|steak|bbq|eatery/.test(p)) return "dining";
+  if(/market|grocery|foods|supermarket/.test(p)) return "grocery";
+  if(/pharmacy|drug/.test(p)) return "drugstore";
+  if(/theatre|theater|cinema|movies|tickets|arena|stadium/.test(p)) return "entertainment";
+  return "shopping";
+}
+function evaluate(ctx){
+  const out = [];
+  for(const card of CARDS){
+    let pct = 0, parts = [], warns = [];
+    const r = card.rate(ctx); pct += r.pct; parts.push(r.why); if(r.warn) warns.push(r.warn);
+    let fixed = 0;
+    if(card.portal){ const po = card.portal(ctx); if(po){ pct += po.pct; parts.push(po.why); if(po.warn) warns.push(po.warn); } }
+    if(card.inStoreOffer){ const io = card.inStoreOffer(ctx); if(io){ if(io.pct){ pct += io.pct; parts.push(io.label); } if(io.value){ fixed += io.value; parts.push(io.label); } if(io.warn) warns.push(io.warn); } }
+    if(card.offer){ const of = card.offer(ctx); if(of){ if(of.value!=null){ fixed += of.value; } parts.push(of.label); } }
+    const value = ctx.amount>0 ? ctx.amount*pct/100 + fixed : null;
+    out.push({ card, pct, fixed, value, why:parts.join(" + "), warns });
   }
-  out.push({card:'Capital One Savor', dollars:sD, pct:sD/A*100, reason:sR, warn:sW});
-  // Prime Visa
-  const isAmz = nM.includes('amazon'), isWF = nM.includes('whole foods');
-  let pRate = (isAmz||isWF) ? 5 : (['dining','drugstore','gas'].includes(C) ? 2 : 1);
-  out.push({card:'Prime Visa', dollars:A*pRate/100, pct:pRate, reason:(isAmz||isWF) ? '5% at '+(isAmz?'Amazon':'Whole Foods') : (pRate===2 ? '2% on '+catLabel(C) : '1% base')});
-  // Discover
-  let dRate = 1, dR = '1% for now (5% categories are maxed until Jan 1)', dW = '';
-  const q = (DATA.discoverQuarters||[]).find(q => today >= q.start && today <= q.end && q.categories.includes(C));
-  if(q){ dRate = q.rate; dR = q.rate+'% on '+catLabel(C)+' this quarter'; dW = 'Only if you activated the quarter in Discover, and only on the first '+money(q.cap)+' of quarterly spend.'; }
-  out.push({card:'Discover it', dollars:A*dRate/100, pct:dRate, reason:dR, warn:dW});
-  out.sort((a,b) => b.dollars - a.dollars);
+  out.sort((a,b)=>{
+    if(a.value!=null && b.value!=null) return b.value-a.value;
+    return (b.pct+b.fixed) - (a.pct+a.fixed);
+  });
   return out;
 }
+function money(n){ return "$"+n.toFixed(2); }
+function trimPct(p){ return (Math.round(p*10)/10).toString(); }
+function pctLabel(r){ return r.fixed>0 ? (r.pct>0? trimPct(r.pct)+"% + $"+r.fixed : "$"+r.fixed+" back") : trimPct(r.pct)+"%"; }
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function catLabel(c){ return {dining:"Dining",grocery:"Groceries",drugstore:"Drugstore",entertainment:"Entertainment",shopping:"Store",other:"Store"}[c]||"Store"; }
+</script>
+<script>
+"use strict";
+/* ============ channel toggle ============ */
+let channel = "online";
+function setChannel(c){
+  channel = c;
+  $("seg").classList.toggle("store", c==="store");
+  $("segOnline").classList.toggle("on", c==="online");
+  $("segStore").classList.toggle("on", c==="store");
+}
+$("segOnline").onclick = ()=>setChannel("online");
+$("segStore").onclick = ()=>setChannel("store");
 
-function setStatus(html){ $('#status').innerHTML = html || ''; }
-function showResult(merchant, amount, refMode){
-  const A = amount && amount > 0 ? amount : 100;
-  const C = resolveCategory(merchant);
-  const res = calcAll(A, C, merchant, online);
-  const w = res[0];
-  const winner = $('#result .winner');
-  winner.style.animation = 'none'; void winner.offsetWidth; winner.style.animation = '';
-  $('#wCard').textContent = w.card;
-  $('#wBack').textContent = money(w.dollars)+(refMode ? ' back' : ' back');
-  $('#wPct').textContent = (Math.round(w.pct*10)/10)+'% effective'+(refMode ? ' · per $100, add a total for exact dollars' : (merchant ? ' · at '+merchant : ''));
-  $('#wWhy').textContent = w.reason;
-  $('#wWarn').textContent = w.warn || '';
-  $('#allList').innerHTML = res.map(r =>
-    '<div class="rank"><div><div class="n">'+r.card+'</div><div class="r">'+r.reason+'</div></div><div class="v">'+money(r.dollars)+'<span>'+(Math.round(r.pct*10)/10)+'%</span></div></div>'
-  ).join('');
-  $('#allList').classList.remove('show');
-  $('#allToggle').textContent = 'See all 5 cards';
-  $('#result').classList.add('show');
-  $('#result').scrollIntoView({behavior:'smooth', block:'nearest'});
+/* ============ result rendering ============ */
+function showResult(ctx){
+  const res = evaluate(ctx);
+  const win = res[0];
+  const amtLine = ctx.amount>0
+    ? '<div class="amt">'+money(win.value)+' back on '+money(ctx.amount)+'</div>'
+    : '<div class="amt">'+pctLabel(win)+' back</div>';
+  const warnHtml = win.warns.map(w=>'<div class="warn">'+escapeHtml(w)+'</div>').join("");
+  const rows = res.map((r,i)=>
+    '<div class="r" style="animation-delay:'+(i*60)+'ms"><span class="dot" style="background:'+r.card.color+'"></span><b>'+r.card.name+'</b><span class="d">'+escapeHtml(r.why)+'</span><span class="v">'+(r.value!=null?money(r.value):pctLabel(r))+'</span></div>'
+  ).join("");
+  $("result").innerHTML =
+    '<div class="winner" style="background:'+win.card.grad+'">' +
+      '<div class="use">Use</div>' +
+      '<div class="cardname">'+win.card.name+'</div>' +
+      amtLine +
+      '<div class="why">'+escapeHtml(win.why)+'</div>' +
+      warnHtml +
+    '</div>' +
+    '<button class="toggleall" id="tgAll" type="button">See all cards</button>' +
+    '<div class="allcards glass" id="allCards" hidden>'+rows+'</div>';
+  $("tgAll").onclick = ()=>{
+    const el = $("allCards");
+    el.hidden = !el.hidden;
+    $("tgAll").textContent = el.hidden ? "See all cards" : "Hide cards";
+  };
+  $("result").scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+function runCheck(place, amountStr, catSel){
+  const amt = parseFloat(amountStr)||0;
+  const cat = (catSel && catSel!=="auto") ? catSel : guessCategory(place||"");
+  showResult({ place: place||"", amount: amt, category: cat, channel });
 }
 
-function parseText(text){
-  const lines = text.split(/\n/).map(s => s.trim()).filter(Boolean);
-  const known = [...(DATA.capitalOneOnline||[]), ...(DATA.capitalOneInStore||[]), ...(DATA.chaseOffers||[]), ...(DATA.merchantCategories||[])];
-  let merchant = '';
-  const hit = known.find(e => norm(text).includes(norm(e.merchant)) || (e.aliases||[]).some(a => norm(text).includes(norm(a))));
-  if(hit) merchant = hit.merchant;
-  else merchant = lines.find(l => /[a-zA-Z]{3,}/.test(l) && !/total|subtotal|tax|visa|mastercard|amex|discover|change|cash|receipt|thank|order|qty|item/i.test(l)) || '';
-  let amount = null, m, last = null;
-  const tRe = /(grand\s*total|total\s*due|amount\s*due|balance\s*due|order\s*total|total)[:\s]*\$?\s*([0-9]{1,6}[.,][0-9]{2})/gi;
-  while((m = tRe.exec(text)) !== null) last = m[2];
-  if(last) amount = parseFloat(last.replace(',', '.'));
-  else { const all = [...text.matchAll(/\$\s*([0-9]{1,6}\.[0-9]{2})/g)].map(x => parseFloat(x[1])); if(all.length) amount = Math.max(...all); }
-  return {merchant, amount};
+/* ============ type / voice form ============ */
+$("typeGo").onclick = ()=>runCheck($("place").value.trim(), $("amount").value, $("tCat").value);
+$("place").addEventListener("keydown", e=>{ if(e.key==="Enter") $("typeGo").click(); });
+$("confirmGo").onclick = ()=>runCheck($("fPlace").value.trim(), $("fAmount").value, $("fCat").value);
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if(!SR){ $("micBtn").style.display = "none"; }
+else{
+  const rec = new SR(); rec.lang = "en-US"; rec.interimResults = false;
+  let listening = false;
+  rec.onresult = e=>{
+    const raw = e.results[0][0].transcript || "";
+    let amt = "";
+    const m = raw.match(/\$?\s*(\d+(?:\.\d{2})?)\s*(dollars|bucks)/i) || raw.match(/\$\s*(\d+(?:\.\d{2})?)/);
+    if(m) amt = m[1];
+    let text = raw
+      .replace(/\$?\s*\d+(?:\.\d{2})?\s*(dollars|bucks)?/i, "")
+      .replace(/^(hey|ok|okay|so|um|uh)\s+/i, "")
+      .replace(/^(i'm|im|i am)\s+(going to|headed to|at)\s+/i, "")
+      .replace(/^(going to|headed to|at|in)\s+/i, "")
+      .replace(/\s+for\s*$/i, "")
+      .trim();
+    if(text) $("place").value = text.charAt(0).toUpperCase()+text.slice(1);
+    if(amt) $("amount").value = amt;
+    if($("place").value) runCheck($("place").value, $("amount").value, $("tCat").value);
+  };
+  const stopMic = ()=>{ listening = false; $("micBtn").classList.remove("live"); };
+  rec.onend = stopMic; rec.onerror = stopMic;
+  $("micBtn").onclick = ()=>{
+    if(listening){ try{ rec.stop(); }catch(e){} return; }
+    try{ rec.start(); listening = true; $("micBtn").classList.add("live"); }catch(e){}
+  };
 }
 
-function runParsed(p, sourceLabel){
-  if(p.merchant || p.amount){
-    $('#cMerchant').value = p.merchant || '';
-    $('#cAmount').value = p.amount ? p.amount.toFixed(2) : '';
-    $('#confirmRow').classList.add('show');
-    setStatus('');
-    showResult(p.merchant || $('#placeInput').value.trim(), p.amount, !p.amount);
-  } else {
-    setStatus('Couldn\'t read that. Type the place below, or tap a category.');
-    $('#confirmRow').classList.add('show');
+/* ============ cart / receipt text parsing ============ */
+function parseCart(text){
+  const lines = text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  let amount = 0;
+  for(const ln of lines){
+    if(/total|amount due|balance due|grand total/i.test(ln)){
+      const nums = ln.replace(/,/g,"").match(/\d+(?:\.\d{2})?/g);
+      if(nums) amount = Math.max(amount, parseFloat(nums[nums.length-1]));
+    }
   }
+  if(!amount){
+    const all = text.replace(/,/g,"").match(/\d+\.\d{2}/g);
+    if(all) amount = Math.max.apply(null, all.map(parseFloat));
+  }
+  let place = "";
+  const nt = norm(text);
+  const sources = [DATA.capitalOneOnline, DATA.chaseOffers, DATA.capitalOneInStore];
+  outer:
+  for(const src of sources){
+    for(const e of src){
+      const names = [e.merchant].concat(e.aliases||[]);
+      for(const n of names){ if(nt.includes(norm(n))){ place = e.merchant; break outer; } }
+    }
+  }
+  if(!place){
+    for(const key of Object.keys(DATA.merchantCategories)){
+      if(nt.includes(norm(key))){ place = key.replace(/\b\w/g, c=>c.toUpperCase()); break; }
+    }
+  }
+  if(!place && lines.length) place = lines[0].slice(0,40);
+  return { place, amount };
 }
+$("pasteGo").onclick = ()=>{
+  const t = $("pasteText").value.trim(); if(!t) return;
+  const p = parseCart(t);
+  $("fPlace").value = p.place;
+  $("fAmount").value = p.amount || "";
+  $("fCat").value = "auto";
+  $("confirmPanel").hidden = false;
+  $("confirmPanel").scrollIntoView({behavior:"smooth", block:"nearest"});
+};
 
-async function runOCR(file){
+/* ============ scan (camera first, library second) ============ */
+let ocrWorker = null;
+async function ocrFile(file){
+  const st = $("scanStatus");
   if(!file) return;
-  setStatus('<span class="spin"></span>Reading your photo…');
-  if(typeof Tesseract === 'undefined'){ setStatus('Photo reading isn\'t available right now. Type the place and total instead.'); $('#confirmRow').classList.add('show'); return; }
+  st.className = "status"; st.textContent = "Reading your photo...";
   try{
-    const { data } = await Tesseract.recognize(file, 'eng', { logger: m => { if(m.status === 'recognizing text') setStatus('<span class="spin"></span>Reading your photo… '+Math.round(m.progress*100)+'%'); } });
-    runParsed(parseText(data.text), 'photo');
-  }catch(e){ setStatus('Couldn\'t read that photo. Type the place and total instead.'); $('#confirmRow').classList.add('show'); }
-}
-
-function currentInputs(){
-  const merchant = ($('#cMerchant').value || $('#placeInput').value || '').trim();
-  const raw = ($('#cAmount').value || '').replace(/[^0-9.]/g, '');
-  const amount = raw ? parseFloat(raw) : null;
-  return {merchant, amount};
-}
-
-// Wiring
-$('#segOnline').addEventListener('click', () => { online = true; $('#seg').classList.remove('instore'); $('#segOnline').classList.add('on'); $('#segStore').classList.remove('on'); const {merchant, amount} = currentInputs(); if(merchant || amount) showResult(merchant, amount, !amount); });
-$('#segStore').addEventListener('click', () => { online = false; $('#seg').classList.add('instore'); $('#segStore').classList.add('on'); $('#segOnline').classList.remove('on'); const {merchant, amount} = currentInputs(); if(merchant || amount) showResult(merchant, amount, !amount); });
-$('#scanBtn').addEventListener('click', () => $('#fileInput').click());
-$('#fileInput').addEventListener('change', e => { runOCR(e.target.files[0]); e.target.value = ''; });
-$('#placeInput').addEventListener('keydown', e => { if(e.key === 'Enter'){ catOverride = null; document.querySelectorAll('.chip').forEach(c => c.classList.remove('on')); const v = e.target.value.trim(); if(v) showResult(v, null, true); } });
-$('#cMerchant').addEventListener('input', () => { const {merchant, amount} = currentInputs(); if(merchant || amount) showResult(merchant, amount, !amount); });
-$('#cAmount').addEventListener('input', () => { const {merchant, amount} = currentInputs(); if(merchant || amount) showResult(merchant, amount, !amount); });
-document.querySelectorAll('.chip').forEach(ch => ch.addEventListener('click', () => {
-  document.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
-  ch.classList.add('on'); catOverride = ch.dataset.cat;
-  const merchant = ($('#placeInput').value || $('#cMerchant').value || '').trim();
-  const {amount} = currentInputs();
-  showResult(merchant, amount, !amount);
-}));
-$('#allToggle').addEventListener('click', () => {
-  const l = $('#allList'), open = l.classList.toggle('show');
-  $('#allToggle').textContent = open ? 'Hide the rest' : 'See all 5 cards';
-});
-$('#pasteBtn').addEventListener('click', () => { const t = $('#pasteBox').value; if(t.trim()) runParsed(parseText(t), 'paste'); });
-
-// Voice
-(function(){
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const btn = $('#micBtn');
-  if(!SR){ btn.style.display = 'none'; return; }
-  const rec = new SR(); rec.lang = 'en-US'; rec.interimResults = false;
-  btn.addEventListener('click', () => { try{ rec.start(); btn.classList.add('listening'); setStatus('Listening… say the place.'); }catch(e){} });
-  rec.addEventListener('end', () => btn.classList.remove('listening'));
-  rec.addEventListener('error', () => { btn.classList.remove('listening'); setStatus('Didn\'t catch that. Try again, or type the place.'); });
-  rec.addEventListener('result', e => {
-    let t = e.results[0][0].transcript || '';
-    const amt = t.match(/\$\s*([0-9]+(?:\.[0-9]{2})?)/);
-    t = t.replace(/^(hey|ok|okay)\b/i, '').replace(/i'?m (going to|at|in)\b/i, '').replace(/i am (going to|at)\b/i, '').replace(/\$[0-9.]+/g, '').trim();
-    t = t.replace(/\.$/, '');
-    if(t){ $('#placeInput').value = t; catOverride = null; document.querySelectorAll('.chip').forEach(c => c.classList.remove('on')); showResult(t, amt ? parseFloat(amt[1]) : null, !amt); setStatus(''); }
-  });
-})();
-
-// Near me
-function haversine(a, b, c, d){ const R = 6371000, r = x => x*Math.PI/180; const h = Math.sin(r(c-a)/2)**2 + Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
-$('#nearBtn').addEventListener('click', async () => {
-  setStatus('<span class="spin"></span>Finding places near you…');
-  $('#nearList').classList.remove('show'); $('#nearList').innerHTML = '';
-  let pos;
-  try{ pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, {timeout: 12000})); }
-  catch(e){ setStatus('Location didn\'t come through. Check location permission for this site in Settings.'); return; }
-  const lat = pos.coords.latitude, lon = pos.coords.longitude, R = 900;
-  const q = '[out:json][timeout:20];(node["amenity"~"restaurant|cafe|fast_food|bar|pharmacy"](around:'+R+','+lat+','+lon+');node["shop"~"supermarket|department_store|convenience|clothes|shoes"](around:'+R+','+lat+','+lon+'););out body 80;';
-  let els = [];
-  try{
-    const r = await fetch('https://overpass-api.de/api/interpreter', {method:'POST', body:'data='+encodeURIComponent(q)});
-    const j = await r.json(); els = j.elements || [];
-  }catch(e){ setStatus('Couldn\'t load nearby places. Try again in a moment.'); return; }
-  const seen = new Set(), places = [];
-  for(const el of els){
-    const name = el.tags && el.tags.name; if(!name || seen.has(name)) continue; seen.add(name);
-    const am = el.tags.amenity, sh = el.tags.shop;
-    let cat = 'shopping';
-    if(am === 'pharmacy') cat = 'drugstore';
-    else if(am) cat = 'dining';
-    else if(sh === 'supermarket' || sh === 'convenience') cat = 'grocery';
-    else if(sh === 'department_store') cat = 'department';
-    const dist = Math.round(haversine(lat, lon, el.lat, el.lon));
-    const best = calcAll(100, cat, name, false)[0];
-    places.push({name, cat, dist, best});
+    if(!window.Tesseract) throw new Error("ocr unavailable");
+    if(!ocrWorker) ocrWorker = await Tesseract.createWorker("eng");
+    const out = await ocrWorker.recognize(file);
+    const p = parseCart((out.data && out.data.text) || "");
+    $("fPlace").value = p.place;
+    $("fAmount").value = p.amount || "";
+    $("fCat").value = "auto";
+    $("confirmPanel").hidden = false;
+    st.textContent = (p.place || p.amount) ? "Got it. Check it below." : "Couldn't read that one clearly. Fill it in below.";
+    $("confirmPanel").scrollIntoView({behavior:"smooth", block:"nearest"});
+  }catch(e){
+    st.className = "status err";
+    st.textContent = "Couldn't read that photo. Type the place below instead.";
+    $("confirmPanel").hidden = false;
   }
-  places.sort((a, b) => (b.best.pct - a.best.pct) || (a.dist - b.dist));
-  const top = places.slice(0, 8);
-  if(!top.length){ setStatus('No mappable places within a short walk. Try the scan or type the place.'); return; }
-  setStatus('Best first, based on your cards:');
-  $('#nearList').innerHTML = top.map((p, i) =>
-    '<button class="place" data-i="'+i+'" type="button"><div><div class="n">'+p.name+'</div><div class="r">'+catLabel(p.cat)+' · '+p.dist+' m away</div></div><div class="v">'+(Math.round(p.best.pct*10)/10)+'%<span>'+p.best.card+'</span></div></button>'
-  ).join('');
-  $('#nearList').classList.add('show');
-  document.querySelectorAll('.place').forEach(b => b.addEventListener('click', () => {
-    const p = top[+b.dataset.i]; catOverride = p.cat;
-    $('#placeInput').value = p.name;
-    showResult(p.name, null, true);
-  }));
-});
+}
+$("scanBtn").onclick = ()=>$("camInput").click();
+$("libBtn").onclick = ()=>$("libInput").click();
+$("camInput").addEventListener("change", e=>{ ocrFile(e.target.files[0]); e.target.value = ""; });
+$("libInput").addEventListener("change", e=>{ ocrFile(e.target.files[0]); e.target.value = ""; });
 
-// Load live offers data (falls back to the built-in snapshot)
-fetch('offers.json', {cache:'no-store'}).then(r => r.ok ? r.json() : Promise.reject()).then(j => {
-  DATA = j;
-  $('#stamp').innerHTML = 'offers<br>'+fmtDate(DATA.updated);
-}).catch(() => { $('#stamp').innerHTML = 'offers<br>'+fmtDate(DATA.updated); });
+/* ============ near me ============ */
+const OVERPASS_ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter", "https://overpass.monicz.dev/api/interpreter"];
+function nearQuery(lat, lon, kind){
+  const r = 800;
+  const A = (k,v)=>'node["'+k+'"="'+v+'"](around:'+r+','+lat+','+lon+');';
+  let f = [];
+  if(kind==="any" || kind==="food"){ f.push(A("amenity","restaurant"), A("amenity","cafe"), A("amenity","fast_food"), A("amenity","bar"), A("amenity","pub"), A("amenity","bakery"), A("amenity","ice_cream")); }
+  if(kind==="any" || kind==="pharmacy"){ f.push(A("amenity","pharmacy")); }
+  if(kind==="any" || kind==="grocery"){ f.push(A("shop","supermarket"), A("shop","convenience")); }
+  if(kind==="any" || kind==="stores"){ f.push(A("shop","department_store"), A("shop","clothes"), A("shop","shoes"), A("shop","electronics")); }
+  if(kind==="any"){ f.push(A("amenity","cinema"), A("amenity","theatre")); }
+  return "[out:json][timeout:20];(" + f.join("") + ");out center 60;";
+}
+function osmCategory(tags){
+  const a = tags.amenity, s = tags.shop;
+  if(["restaurant","cafe","fast_food","bar","pub","bakery","ice_cream","food_court"].indexOf(a) >= 0) return "dining";
+  if(a==="pharmacy") return "drugstore";
+  if(a==="cinema" || a==="theatre") return "entertainment";
+  if(["supermarket","convenience","grocery"].indexOf(s) >= 0) return "grocery";
+  if(s) return "shopping";
+  return "dining";
+}
+function distM(lat1, lon1, lat2, lon2){
+  const R = 6371000, t = x=>x*Math.PI/180;
+  const dLa = t(lat2-lat1), dLo = t(lon2-lon1);
+  const h = Math.pow(Math.sin(dLa/2),2) + Math.cos(t(lat1))*Math.cos(t(lat2))*Math.pow(Math.sin(dLo/2),2);
+  return Math.round(2*R*Math.asin(Math.sqrt(h)));
+}
+async function fetchOverpass(q){
+  let lastErr = null;
+  for(const ep of OVERPASS_ENDPOINTS){
+    try{
+      const ctl = new AbortController();
+      const to = setTimeout(()=>ctl.abort(), 11000);
+      const res = await fetch(ep, { method:"POST", signal:ctl.signal, headers:{"Content-Type":"application/x-www-form-urlencoded; charset=UTF-8"}, body:"data="+encodeURIComponent(q) });
+      clearTimeout(to);
+      if(!res.ok) throw new Error("http "+res.status);
+      const j = await res.json();
+      if(!j || !Array.isArray(j.elements)) throw new Error("bad response");
+      return j;
+    }catch(e){ lastErr = e; }
+  }
+  throw lastErr || new Error("overpass failed");
+}
+$("nearBtn").onclick = ()=>{
+  const st = $("nearStatus"), list = $("nearList");
+  st.className = "status"; st.textContent = "";
+  list.innerHTML = '<div class="shimmer"></div><div class="shimmer"></div><div class="shimmer"></div>';
+  if(!navigator.geolocation){
+    list.innerHTML = ""; st.className = "status err";
+    st.textContent = "This browser won't share your location.";
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    try{
+      const lat = pos.coords.latitude, lon = pos.coords.longitude;
+      const data = await fetchOverpass(nearQuery(lat, lon, $("nearKind").value));
+      const seen = new Map();
+      const els = data.elements || [];
+      for(const el of els){
+        const name = el.tags && el.tags.name;
+        if(!name) continue;
+        const la = (el.lat != null ? el.lat : (el.center && el.center.lat));
+        const lo = (el.lon != null ? el.lon : (el.center && el.center.lon));
+        if(la == null || lo == null) continue;
+        const key = norm(name);
+        const d = distM(lat, lon, la, lo);
+        if(!seen.has(key) || seen.get(key).dist > d) seen.set(key, { name:name, dist:d, category:osmCategory(el.tags||{}) });
+      }
+      let places = Array.from(seen.values());
+      if(!places.length){
+        list.innerHTML = ""; st.textContent = "No matching places within a short walk. Try a different kind above.";
+        return;
+      }
+      for(const p of places){
+        p.win = evaluate({ place:p.name, amount:0, category:p.category, channel:"store" })[0];
+      }
+      places.sort((a,b)=> ((b.win.pct + b.win.fixed) - (a.win.pct + a.win.fixed)) || (a.dist - b.dist));
+      places = places.slice(0, 12);
+      list.innerHTML = places.map((p,i)=>
+        '<button class="nearitem" type="button" style="animation-delay:'+(i*55)+'ms" data-i="'+i+'">' +
+          '<span class="dot" style="background:'+p.win.card.color+'"></span>' +
+          '<span class="nm"><b>'+escapeHtml(p.name)+'</b><span>'+(p.dist<1000 ? p.dist+" m away" : (p.dist/1609).toFixed(1)+" mi away")+' · '+catLabel(p.category)+'</span></span>' +
+          '<span class="deal"><b>'+pctLabel(p.win)+'</b><span>'+p.win.card.name+'</span></span>' +
+        '</button>'
+      ).join("");
+      list.querySelectorAll(".nearitem").forEach(btn=>{
+        btn.onclick = ()=>{
+          const p = places[+btn.getAttribute("data-i")];
+          setChannel("store");
+          showResult({ place:p.name, amount:0, category:p.category, channel:"store" });
+        };
+      });
+    }catch(e){
+      list.innerHTML = ""; st.className = "status err";
+      st.textContent = "Nearby places didn't load. Give it a few seconds and tap again.";
+    }
+  }, ()=>{
+    list.innerHTML = ""; st.className = "status err";
+    st.textContent = "Location didn't come through. Check location permission for this site.";
+  }, { enableHighAccuracy:true, timeout:10000, maximumAge:60000 });
+};
+
+/* ============ init: load live offers data ============ */
+(async function init(){
+  try{
+    const res = await fetch("offers.json", { cache:"no-store" });
+    if(res.ok){
+      const j = await res.json();
+      if(j && j.chaseOffers) DATA = j;
+    }
+  }catch(e){}
+  const label = fmtDate(DATA.updated);
+  $("updated").textContent = label;
+  $("footDate").textContent = label;
+})();
 </script>
 </body>
 </html>
